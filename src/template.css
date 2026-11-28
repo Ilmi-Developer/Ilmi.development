@@ -2140,8 +2140,9 @@ html[data-mode="dark"] .repb.has{color:#1c2230}
  .plist .phl td[data-label="Score"]:not(.zero){display:block;grid-column:2;grid-row:2;justify-self:end;font-variant-numeric:tabular-nums}
 }
 
-/* Quran tab: a student's Quran average in the menu on their name, styled like Current target (month shown, overall). */
-.qml.qmav{margin:10px 0 0;padding-bottom:10px;border-bottom:1px solid var(--line)}
+/* The menu on a student's name: one line each for the Quran average (Quran tab only) and the Memo target, then Warning. */
+.qml.qmrow{align-items:center;margin:0;padding:10px 0;border-bottom:1px solid var(--line)}
+.qml.qmrow+.qml:not(.qmrow){margin-top:10px}
 .qml .qmsep{display:inline-block;width:12px}
 
 /* Progress, Quran scores: a row per student with a bar out of 5 in the score colours. */

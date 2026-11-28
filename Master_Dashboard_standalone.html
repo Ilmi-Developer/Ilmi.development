@@ -2849,8 +2849,9 @@ html[data-mode="dark"] .repb.has{color:#1c2230}
  .plist .phl td[data-label="Score"]:not(.zero){display:block;grid-column:2;grid-row:2;justify-self:end;font-variant-numeric:tabular-nums}
 }
 
-/* Quran tab: a student's Quran average in the menu on their name, styled like Current target (month shown, overall). */
-.qml.qmav{margin:10px 0 0;padding-bottom:10px;border-bottom:1px solid var(--line)}
+/* The menu on a student's name: one line each for the Quran average (Quran tab only) and the Memo target, then Warning. */
+.qml.qmrow{align-items:center;margin:0;padding:10px 0;border-bottom:1px solid var(--line)}
+.qml.qmrow+.qml:not(.qmrow){margin-top:10px}
 .qml .qmsep{display:inline-block;width:12px}
 
 /* Progress, Quran scores: a row per student with a bar out of 5 in the score colours. */
@@ -4089,18 +4090,25 @@ function qMenuClose(back){var m=document.querySelector(".qboard .qmenu:not(.mo-g
    recorded. Absences are left out. */
 function qMenuAvg(s){var m=QF.slice(0,7),mn=qDate(QF).toLocaleDateString("en-GB",{month:"short"});
  function v(x){return '<b class="qmtg"'+(x===""?'':' style="--lc:'+qcol(Math.round(+x))+'"')+'>'+(x===""?'–':x)+'</b>'}
- return '<p class="qml qmav">Quran average<span>'+esc(mn)+v(qMonthAvg(s,m))+'<i class="qmsep"></i>Overall'+v(qavg(s))+'</span></p>'}
+ return '<p class="qml qmrow">Quran average<span>'+esc(mn)+v(qMonthAvg(s,m))+'<i class="qmsep"></i>Overall'+v(qavg(s))+'</span></p>'}
+/* The part of the window nothing covers: below a sticky page title and above the dock. [top, bottom] in px. */
+function qVis(){var t=0,b=window.innerHeight;Array.prototype.forEach.call(document.querySelectorAll("#band,.idock,#dock"),function(e){var c=getComputedStyle(e),r=e.getBoundingClientRect();
+  if(!r.height||(c.position!=="sticky"&&c.position!=="fixed"))return;if(r.top<b/2)t=Math.max(t,r.bottom);else b=Math.min(b,r.top)});return [t,b]}
 function qMenu(i,keep){var B=QB(),s=S[i],b=B.querySelector('.qnb[data-ni="'+i+'"]');if(!s||!b){qMenuClose();return}
  var act=document.activeElement,af=keep&&act&&act.closest&&act.closest(".qmenu")?act.dataset.mk:null,old=B.querySelector(".qmenu:not(.mo-ghost)");if(old)old.remove();
  if(!keep&&QMN>=0&&QMN!==i)qMenuClose();QMN=i;b.setAttribute("aria-expanded","true");var w=s.warn||0;
  var m=document.createElement("div");m.className="qmenu";m.setAttribute("role","dialog");m.setAttribute("aria-label",s.name);
  m.innerHTML='<div class="qmh"><b>'+esc(s.name)+'</b><div class="qmm" role="group" aria-label="Merits for '+esc(s.name)+'"><span class="qmml">Merits</span><b>'+s.merits+'</b><button type="button" class="tk minus" data-mk="m-" aria-label="Take back a merit from '+esc(s.name)+'">−</button><button type="button" class="tk add m" data-mk="m+" aria-label="Give '+esc(s.name)+' a merit">+</button></div></div>'
   +(QK==="m"?'':qMenuAvg(s))
-  +'<p class="qml">Warning<span>Current target <b class="qmtg"'+(nod(s)?'':' style="--lc:'+lc(s.target)+'"')+'>'+esc(ct(s))+'</b></span></p><div class="qmw" role="group" aria-label="Warning for '+esc(s.name)+'">'+[1,2,3].map(function(l){return '<button type="button" class="wb'+l+'" data-mk="w'+l+'" aria-pressed="'+(w===l)+'">'+WL[l]+'</button>'}).join("")+'</div>'
+  +'<p class="qml qmrow">Memo target<span><b class="qmtg"'+(nod(s)?'':' style="--lc:'+lc(s.target)+'"')+'>'+esc(ct(s))+'</b></span></p>'
+  +'<p class="qml">Warning</p><div class="qmw" role="group" aria-label="Warning for '+esc(s.name)+'">'+[1,2,3].map(function(l){return '<button type="button" class="wb'+l+'" data-mk="w'+l+'" aria-pressed="'+(w===l)+'">'+WL[l]+'</button>'}).join("")+'</div>'
   +'<button type="button" class="qmst" data-mk="st"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-5M12 16V6M17 16v-8"/></svg>Statistics<span class="sr-only"> for '+esc(s.name)+'</span></button>';
  B.appendChild(m);var r=b.getBoundingClientRect(),br=B.getBoundingClientRect(),top=r.bottom-br.top+6;
- if(r.bottom+m.offsetHeight+12>window.innerHeight&&r.top-m.offsetHeight-6>0)top=r.top-br.top-m.offsetHeight-6;
- m.style.top=top+"px";m.style.left=Math.max(0,Math.min(r.left-br.left,B.clientWidth-m.offsetWidth))+"px";
+ /* Below the name if it fits in the part of the screen nothing covers (under the sticky page title and above the
+    dock), otherwise above it; with room for neither, below it with the page scrolled just enough to show it all. */
+ var v=qVis(),h=m.offsetHeight,down=v[1]-r.bottom-8,up=r.top-v[0]-6,lift=0;
+ if(down<h&&up>=h)top=r.top-br.top-h-6;else if(down<h)lift=h-down;
+ m.style.top=top+"px";m.style.left=Math.max(0,Math.min(r.left-br.left,B.clientWidth-m.offsetWidth))+"px";if(lift)window.scrollBy({top:lift,behavior:QM.matches?"auto":"smooth"});
  var f=af&&m.querySelector('[data-mk="'+af+'"]')||(!keep&&m.querySelector("button"));if(f)f.focus()}
 /* Each warning given is also kept with its date (s.wl, {t: when, v: which}), so a term report can add up the term's
    warnings. Taking a warning back the same day takes its entry back too, as a mistake; later it stays, as given. */
