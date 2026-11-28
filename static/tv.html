@@ -218,14 +218,11 @@ footer i.run{width:100%;transition:width linear}
 .nc .wk{display:inline-block;font-size:.45em;font-weight:800;color:#5b4200;background:#ffe9a6;border-radius:99px;padding:.3vh .8vw;margin-top:.8vh}
 .names.solo .nc{text-align:center;padding:4vh 5vw;border-left:0;border-bottom:1.2vh solid var(--hc,#d6d3c0);animation:pop 1s both cubic-bezier(.3,1.5,.5,1),float 5s 1.2s ease-in-out infinite}
 @keyframes leave{to{opacity:0;transform:scale(.85) translateY(-2vh)}}
-.tops{flex:1;min-height:0;margin:2.4vh 0 6vh;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr));grid-auto-flow:column;gap:1.6vh 1.4vw;font-size:3.6vh}
-.tp{display:flex;align-items:center;gap:1.2vw;min-width:0;min-height:0;background:#fdfaf2;color:var(--ink);border-radius:1.8vh;padding:0 1.4vw 0 0;box-shadow:0 .6vh 0 rgba(30,34,16,.22);overflow:hidden;animation:pop .75s both cubic-bezier(.3,1.5,.5,1)}
-.tp .tpc{flex:none;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:2.6em;padding:0 .5vw;background:var(--hc,#d6d3c0);color:#fff;font-size:1.5em;font-weight:900;line-height:1;text-shadow:0 .2vh 0 rgba(0,0,0,.25)}
-.tp .tpc small{font-size:.32em;font-weight:800;letter-spacing:.04em;text-transform:uppercase;margin-top:.3vh}
-.tp:not(.Makkah):not(.Al-Aqsa):not(.Madinah) .tpc{color:var(--ink);text-shadow:none}
+.tops{flex:1;min-height:0;margin:2.4vh 0 6vh;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr));grid-auto-flow:column;gap:1.6vh 1.6vw;font-size:3.8vh}
+.tp{display:flex;min-width:0;min-height:0;background:#fdfaf2;color:var(--ink);border-radius:1.8vh;border-left:1vh solid var(--hc,#d6d3c0);padding:0 1.6vw;box-shadow:0 .6vh 0 rgba(30,34,16,.22);overflow:hidden;animation:pop .75s both cubic-bezier(.3,1.5,.5,1)}
 .tp .tpw{min-width:0;flex:1;align-self:stretch;overflow:hidden;display:flex;flex-direction:column;justify-content:safe center}
 .tp .pn{flex:none;font-weight:800;line-height:1.08;overflow-wrap:anywhere}
-.tp .pcl{flex:none;font-size:.6em;font-weight:600;color:var(--mute);margin-top:.3vh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tp .pcl{flex:none;font-size:.58em;font-weight:600;color:var(--mute);margin-top:.4vh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .Makkah{--hc:var(--makkah)}.Al-Aqsa{--hc:var(--aqsa)}.Madinah{--hc:var(--madinah)}
 /* ---------- Teachers' names riding through ---------- */
 .rider{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;will-change:transform}
@@ -779,13 +776,13 @@ function focusNow(){if(FOCUS==="qaidah"||FOCUS==="memo")return [FOCUS];return da
 function playing(){if(PIN){var p=SLIDES.filter(function(s){return s.id===PIN});if(p.length)return p}
  var f=focusNow(),L=SLIDES.filter(function(s){return !f||f.indexOf(s.kind)>=0});
  var full=L.filter(function(s){return (s.count?s.count():s.steps?s.steps():s.ranks?s.ranks():s.board?s.board():s.wins?s.wins():s.tops?s.tops():s.list()).length});return full.length?full:L}
-/* The top memoriser in each class, every class on one page for a big hall screen: a wide row per class, its pass count
-   large on the left in the house colour, the name and class beside it. Columns fill top to bottom in class order
+/* The top memoriser in each class, every class on one page for a big hall screen, kept plain: a card per class with
+   the name large and the class beneath, and a strip of house colour down its left edge. Columns fill top to bottom in class order
    (2 up to 6 classes, 3 up to 24, then 4). A card whose names don't fit (a tie) shrinks its own text; the rest stay full size. */
 function topsGrid(L,empty){if(!L.length)return '<div class="empty">'+esc(empty)+'<small>Keep going!</small></div>';
  var cols=L.length<=6?2:L.length<=24?3:4,rows=Math.ceil(L.length/cols);
  return '<div class="tops" style="--cols:'+cols+';--rows:'+rows+'">'+L.map(function(w,k){
-  return '<div class="tp '+esc(w.house||"")+'" style="animation-delay:'+(.15+k*.04)+'s"><span class="tpc">'+w.n+'<small>'+(w.n===1?"pass":"passes")+'</small></span>'
+  return '<div class="tp '+esc(w.house||"")+'" style="animation-delay:'+(.15+k*.04)+'s">'
    +'<span class="tpw"><span class="pn">'+esc(w.name).replace(/ ([A-Z]\.)/g,"\u00a0$1")+'</span><span class="pcl">'+esc(w.class)+'</span></span></div>'}).join("")+'</div>'}
 function fitTops(el){var g=el.querySelector(".tops");if(!g)return;
  [].forEach.call(g.querySelectorAll(".tpw"),function(t){var f=parseFloat(getComputedStyle(t).fontSize)/innerHeight*100;
