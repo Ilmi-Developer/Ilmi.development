@@ -183,7 +183,7 @@ def summary(rows, now=None, teachers=(), extra=None):
     day = now.replace(hour=0, minute=0, second=0, microsecond=0)
     last_week = day - timedelta(days=day.weekday() + 7)
     houses = {h: (extra or {}).get(h, 0) for h in HOUSES}
-    books, stars, memo, qaidah = [], [], [], []
+    books, stars, memo, qaidah, memo_tops = [], [], [], [], []
     # Last month's winners, for the slide that looks back: Qaidah levels, each stage's top memorisation class, and
     # the house that earned the most points that month.
     past_name, past_start, past_end, past_first, past_last = last_month(now)
@@ -206,6 +206,7 @@ def summary(rows, now=None, teachers=(), extra=None):
             if parts and not (names.get(parts[1].lower()) or (None,))[0]:
                 names[parts[1].lower()] = parts
         students, stages, class_memo, class_qaidah, class_past = [], [], 0, 0, 0
+        class_best = []  # this month's memorisation passes for each student in the class, for its top memoriser
         for s in state.get("S", []):
             name = short_name(s.get("name", ""))
             if not name:
@@ -225,6 +226,7 @@ def summary(rows, now=None, teachers=(), extra=None):
             levels = levels_passed(s, month_key, today_key)
             if passes:
                 memo.append({"name": name, "class": label, "house": house, "n": passes})
+                class_best.append((passes, name, house))
             if levels:
                 qaidah.append({"name": name, "class": label, "house": house, "n": levels})
             class_memo, class_qaidah = class_memo + passes, class_qaidah + levels
@@ -237,6 +239,14 @@ def summary(rows, now=None, teachers=(), extra=None):
             tops["memo"][stage].append({"class": label, "n": class_memo})
             tops["qaidah"][stage].append({"class": label, "n": class_qaidah})
             past[stage].append({"class": label, "n": class_past})
+        # The class's top memoriser this month: the most memorisation passes, everyone tied on it sharing the card.
+        if class_best:
+            most = max(n for n, _, _ in class_best)
+            best = sorted(((name, house) for n, name, house in class_best if n == most), key=lambda b: natural(b[0]))
+            houses_won = {h for _, h in best}
+            memo_tops.append({"name": " and ".join(n for n, _ in best), "class": label, "n": most,
+                              "house": best[0][1] if len(houses_won) == 1 else "",
+                              "label": str(most) + (" pass" if most == 1 else " passes")})
         star = week_star(students, last_week)
         if star:
             stars.append({"name": star[0], "house": star[1], "class": label, "week": last_week.strftime("%Y-%m-%d"),
@@ -248,6 +258,8 @@ def summary(rows, now=None, teachers=(), extra=None):
         "qaidah": podium(qaidah),
         "classes": {kind: {stage: podium(L) for stage, L in v.items()} for kind, v in tops.items()},
         "stars": sorted(stars, key=lambda s: natural(s["class"])),
+        # One card per class with a memorisation pass this month: its top memoriser (ties share the card).
+        "memo_tops": sorted(memo_tops, key=lambda t: natural(t["class"])),
         "teachers": [(title or "Ustadh") + " " + name for title, name in sorted(names.values(), key=lambda t: t[1].lower())],
         "month": now.strftime("%B"),
         # First place only (everyone tied on it) in each category; empty lists when nobody scored.

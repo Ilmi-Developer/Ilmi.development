@@ -1477,6 +1477,10 @@ class DashboardTests:
                          [(6, ["Yr3A Ustadh Ahmed"])])
         self.assertEqual([(c["n"], [w["class"] for w in c["who"]]) for c in data["classes"]["memo"]["secondary"]],
                          [(3, ["Yr8B"])])
+        # Each class's top memoriser this month; a tie shares the card (and its house only when they share one), and a
+        # class with no passes has no card.
+        self.assertEqual([(t["class"], t["name"], t["house"], t["label"]) for t in data["memo_tops"]],
+                         [("Yr3A Ustadh Ahmed", "Aisha K. and Yusuf A.", "", "3 passes"), ("Yr8B", "Omar F.", "", "2 passes")])
         self.assertEqual(data["month"], "October")
         self.assertNotIn("Khan", json.dumps(data))
 
