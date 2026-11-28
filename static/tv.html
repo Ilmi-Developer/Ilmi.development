@@ -218,13 +218,6 @@ footer i.run{width:100%;transition:width linear}
 .nc .wk{display:inline-block;font-size:.45em;font-weight:800;color:#5b4200;background:#ffe9a6;border-radius:99px;padding:.3vh .8vw;margin-top:.8vh}
 .names.solo .nc{text-align:center;padding:4vh 5vw;border-left:0;border-bottom:1.2vh solid var(--hc,#d6d3c0);animation:pop 1s both cubic-bezier(.3,1.5,.5,1),float 5s 1.2s ease-in-out infinite}
 @keyframes leave{to{opacity:0;transform:scale(.85) translateY(-2vh)}}
-.tops{flex:1;min-height:0;margin:2.4vh 0 6vh;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr));grid-auto-flow:column;column-gap:4vw;padding:1.6vh 3vw;background:#fdfaf2;color:var(--ink);border-radius:2.4vh;box-shadow:0 .8vh 0 rgba(30,34,16,.22);font-size:3.6vh;animation:pop .75s both cubic-bezier(.3,1.5,.5,1)}
-.tp{display:flex;min-width:0;min-height:0;border-bottom:.2vh solid #e6e0cf;animation:fadein .6s both ease-out}
-.tp.end{border-bottom:0}
-.tp .tpw{min-width:0;flex:1;align-self:stretch;overflow:hidden;display:flex;align-items:center;gap:2vw}
-.tp .pcl{flex:0 0 44%;font-size:.72em;font-weight:600;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tp .pn{flex:1;min-width:0;font-weight:800;line-height:1.1;overflow-wrap:anywhere}
-@keyframes fadein{from{opacity:0}to{opacity:1}}
 .Makkah{--hc:var(--makkah)}.Al-Aqsa{--hc:var(--aqsa)}.Madinah{--hc:var(--madinah)}
 /* ---------- Teachers' names riding through ---------- */
 .rider{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;will-change:transform}
@@ -757,10 +750,8 @@ var SLIDES=[
  {id:"qaidah",world:"madinah",kind:"qaidah",title:"Qaidah level and book passes",sub:function(){return "Most Qaidah levels passed in "+month()+", and every book finished"},ranks:qaidahBands,empty:"No Qaidah level or book passes yet this month."},
  {id:"memo-primary",world:"aqsa",kind:"memo",title:"Top Class for Memorisation",stage:"(Primary Years)",sub:function(){return "Years 2 to 6, in "+month()},steps:function(){return data.classes.memo.primary},unit:"pass",empty:"No primary memorisation passes yet."},
  {id:"memo-secondary",world:"makkah",kind:"memo",title:"Top Class for Memorisation",stage:"(Secondary Years)",sub:function(){return "Years 7 to 10, in "+month()},steps:function(){return data.classes.memo.secondary},unit:"pass",empty:"No secondary memorisation passes yet."},
- {id:"memo-tops",world:"hira",kind:"memo",title:"Top memoriser in each class",sub:function(){return "Most memorisation passes in "+month()},empty:"No memorisation passes yet this month.",tops:function(){return data.memo_tops||[]}},
- {id:"houses",world:"festival",kind:"all",title:"House points",sub:function(){return "The house leaderboard"},board:schoolHouses,unit:"point"},
- {id:"last",world:"moon",kind:"all",title:"Last month's winners",stage:function(){return "("+(data.last&&data.last.month||"")+")"},sub:function(){return "First place in each category, looking back at last month"},wins:lastWins}];
-/* A class's Presenter: this month's tops in the class. */
+ {id:"memo-tops",world:"hira",kind:"memo",title:"Top memoriser in each class",sub:function(){return "Most memorisation passes in "+month()},list:function(){return data.memo_tops||[]},empty:"No memorisation passes yet this month.",per:9},
+ {id:"houses",world:"festival",kind:"all",title:"House points",sub:function(){return "The house leaderboard"},board:schoolHouses,unit:"point"}];/* A class's Presenter: this month's tops in the class. */
 var QD=3; // Quran scores a student needs this month to be ranked (QURAN_DAYS in tv.py)
 var PSLIDES=[
  {id:"glance",world:"ark",kind:"all",title:"Our class this month",sub:function(){return "Everything "+data["class"]+" has done in "+month()},glance:1,count:function(){return glanceTiles()}},
@@ -777,28 +768,19 @@ if(CLASSY)SLIDES=PSLIDES;
 function focusNow(){if(FOCUS==="qaidah"||FOCUS==="memo")return [FOCUS];return data&&data.focus}
 function playing(){if(PIN){var p=SLIDES.filter(function(s){return s.id===PIN});if(p.length)return p}
  var f=focusNow(),L=SLIDES.filter(function(s){return !f||f.indexOf(s.kind)>=0});
- var full=L.filter(function(s){return (s.count?s.count():s.steps?s.steps():s.ranks?s.ranks():s.board?s.board():s.wins?s.wins():s.tops?s.tops():s.list()).length});return full.length?full:L}
-/* The top memoriser in each class, every class on one page for a big hall screen, kept as plain as a scoreboard: one
-   panel, a row per class with the class on the left and its top memoriser on the right. Rows run down the columns in
-   class order (one column up to 8 classes, two up to 24, then three). A row whose names don't fit (a tie) shrinks its
-   own name; everything else stays full size. */
-function topsGrid(L,empty){if(!L.length)return '<div class="empty">'+esc(empty)+'<small>Keep going!</small></div>';
- var cols=L.length<=8?1:L.length<=24?2:3,rows=Math.ceil(L.length/cols);
- return '<div class="tops" style="--cols:'+cols+';--rows:'+rows+'">'+L.map(function(w,k){
-  return '<div class="tp'+(k%rows===rows-1||k===L.length-1?' end':'')+'" style="animation-delay:'+(.15+k*.03)+'s"><span class="tpw"><span class="pcl">'+esc(w.class)+'</span>'
-   +'<span class="pn">'+esc(w.name).replace(/ ([A-Z]\.)/g,"\u00a0$1")+'</span></span></div>'}).join("")+'</div>'}
-function fitTops(el){var g=el.querySelector(".tops");if(!g)return;
- [].forEach.call(g.querySelectorAll(".tpw"),function(t){var n=t.querySelector(".pn"),f=parseFloat(getComputedStyle(n).fontSize)/innerHeight*100;
-  while(f>1.6&&(t.scrollHeight>t.clientHeight+1||n.scrollWidth>n.clientWidth+1)){f-=.1;n.style.fontSize=f+"vh"}})}
+ var full=L.filter(function(s){return (s.count?s.count():s.steps?s.steps():s.ranks?s.ranks():s.board?s.board():s.wins?s.wins():s.list()).length});return full.length?full:L}
 function build(s){s.w=typeof s.world==="string"?s.world:s.world[(s.turn=(s.turn||0)+1)%s.world.length];var w=W[s.w],el=document.createElement("section");el.className="slide";el.style.background=w.sky;
- var body=s.glance?glance():s.list&&s.steps?rankList(s):s.steps?podium(s.steps(),s.unit,s.empty,s.fmt,s.stars):s.ranks?ranks(s.ranks(),s.empty):s.board?houseBoard(s.board(),s.unit):s.wins?winCards(s.wins()):s.tops?topsGrid(s.tops(),s.empty):'<div class="cycle"></div>';
+ var body=s.glance?glance():s.list&&s.steps?rankList(s):s.steps?podium(s.steps(),s.unit,s.empty,s.fmt,s.stars):s.ranks?ranks(s.ranks(),s.empty):s.board?houseBoard(s.board(),s.unit):s.wins?winCards(s.wins()):'<div class="cycle"></div>';
  el.innerHTML='<div class="scene">'+w.html()+'</div><div class="carriers"></div><div class="content"><div class="title"><h2>'+esc(s.title)+'<span class="pg"></span></h2>'+(s.stage?'<span class="stage">'+esc(typeof s.stage==="function"?s.stage():s.stage)+'</span>':'')+'<p>'+esc(s.sub())+'</p></div>'+body+'</div>';
  return el}
 /* A list takes turns a page at a time so everyone is seen within the slide's time:
    up to six pages, each at least five seconds (so one page on the Presenter's 5-second slides), as many names on a page as that needs.
-   Stars of the week are all on one page (one per class), as big as fits. */
+   Stars of the week are all on one page (one per class), as big as fits. A slide with per (the top memoriser in each
+   class) shows that many cards on a page instead, and stays on for a full slide's time per page, so 18 classes are two
+   pages of 9 over 16 seconds. */
+function slideMs(s){return s.per&&s.list?SLIDE_MS*Math.max(1,Math.ceil(s.list().length/s.per)):SLIDE_MS}
 function cycle(el,s){var L=s.list(),box=el.querySelector(".cycle");if(!L.length){box.innerHTML='<div class="empty">'+esc(s.empty)+'<small>Keep going!</small></div>';return}
- var pages=s.one?1:Math.min(L.length,6,MAXPAGES),per=Math.ceil(L.length/pages),i=0,pg=el.querySelector(".pg");pages=Math.ceil(L.length/per);
+ var pages=s.one?1:s.per?Math.ceil(L.length/s.per):Math.min(L.length,6,MAXPAGES),per=Math.ceil(L.length/pages),i=0,pg=el.querySelector(".pg");pages=Math.ceil(L.length/per);
  var cols=per===4?2:per<=3?per:per<=9?3:per<=16?4:per<=20?5:6,size=per===1?12:per<=2?8.4:per<=4?7:per<=6?6.4:per<=9?5.8:per<=16?5.2:4;
  function draw(){var P=L.slice(i*per,i*per+per),g=document.createElement("div");g.className="names"+(per===1?" solo":"");
   g.style.gridTemplateColumns=per===1?"minmax(0,64vw)":"repeat("+Math.min(cols,P.length)+",minmax(0,"+(per<=2?40:per===4?38:per<=9?28:Math.floor(88/cols))+"vw))";g.style.fontSize=size+"vh";
@@ -806,7 +788,7 @@ function cycle(el,s){var L=s.list(),box=el.querySelector(".cycle");if(!L.length)
   var old=box.querySelector(".names:not(.leave)");if(old){old.classList.add("leave");setTimeout(function(){old.remove()},650)}
   box.appendChild(g);var f=size;while(f>2.4&&g.scrollHeight>box.clientHeight+2){f-=.2;g.style.fontSize=f+"vh"}
   pg.textContent=pages>1?(i+1)+" of "+pages:""}
- draw();if(pages>1)PT=setInterval(function(){i=(i+1)%pages;draw()},SLIDE_MS/pages)}
+ draw();if(pages>1)PT=setInterval(function(){i=(i+1)%pages;draw()},s.per?SLIDE_MS:SLIDE_MS/pages)}
 function confetti(el){if(RM)return;var c=el.querySelector(".p1 .step");if(!c)return;var r=c.getBoundingClientRect(),C=["#ffd23f","#ff5d73","#4fc3ff","#7ee06a","#c77dff","#fff"];
  for(var i=0;i<46;i++){var p=document.createElement("i");p.className="confetti";p.style.background=pick(C);p.style.left=(r.left+r.width/2)+"px";p.style.top=(r.top)+"px";el.appendChild(p);
   var dx=rnd(-30,30),dy=rnd(-55,-25);var a=p.animate([{transform:"translate(0,0) rotate(0)",opacity:1},{transform:"translate("+dx+"vw,"+dy+"vh) rotate("+rnd(200,700)+"deg)",opacity:1,offset:.45},{transform:"translate("+dx*1.3+"vw,"+(dy+60)+"vh) rotate("+rnd(700,1200)+"deg)",opacity:0}],{duration:rnd(2600,3800),delay:1200,easing:"cubic-bezier(.2,.6,.4,1)",fill:"both"});
@@ -818,13 +800,13 @@ function show(){if(!data)return;clearTimeout(ST);clearInterval(PT);clearInterval
  var f=focusNow();$("mode").textContent=f&&!PIN?(f.length>1?"Qaidah and Memo time":f[0]==="qaidah"?"Qaidah time":"Memo time"):"";
  void el.offsetWidth;el.classList.add("on");
  if(old){old.classList.add("out");setTimeout(function(){old.remove()},1500)}
- if(s.list&&s.steps)fillRanks(el,s);else if(s.list)cycle(el,s);else if(s.glance){}else if(s.tops){fitTops(el);if(document.fonts)document.fonts.ready.then(function(){fitTops(el)})}else{if(!s.wins)confetti(el);fitNames(el);fitPodium(el);fitRanks(el);fitWins(el)}
+ if(s.list&&s.steps)fillRanks(el,s);else if(s.list)cycle(el,s);else if(s.glance){}else{if(!s.wins)confetti(el);fitNames(el);fitPodium(el);fitRanks(el);fitWins(el)}
  physOn(el);
  if(s.board)PT=setInterval(function(){confetti(el)},9000); // the house leaderboard keeps celebrating
  // Only the Presenter has riders, carrying the class's names; the TV's scenes move on their own.
  if(CLASSY){var box=el.querySelector(".carriers"),kind=W[s.w].rider;setTimeout(function(){ride(box,kind)},1800);RT=setInterval(function(){ride(box,kind)},7000)}
- var p=$("prog");p.className="";p.style.transitionDuration="0ms";void p.offsetWidth;p.style.transitionDuration=SLIDE_MS+"ms";p.className="run";
- ST=setTimeout(show,SLIDE_MS)}
+ var p=$("prog");p.className="";p.style.transitionDuration="0ms";void p.offsetWidth;var ms=slideMs(s);p.style.transitionDuration=ms+"ms";p.className="run";
+ ST=setTimeout(show,ms)}
 function ended(t){$("off").style.display="flex";$("off").textContent=t||"This Presenter link has ended. Press Presenter on the dashboard to open a new one."}
 function load(){fetch(URL,{credentials:"same-origin",cache:"no-store",headers:LIVE?{"X-View":VIEW}:{}}).then(function(r){
   if(LIVE&&r.status===410){try{sessionStorage.removeItem(LK)}catch(e){}clearInterval(LT);ended();return null}
