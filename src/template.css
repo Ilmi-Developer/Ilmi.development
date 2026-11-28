@@ -2139,13 +2139,9 @@ html[data-mode="dark"] .repb.has{color:#1c2230}
  .plist .phl td[data-label="Score"]:not(.zero){display:block;grid-column:2;grid-row:2;justify-self:end;font-variant-numeric:tabular-nums}
 }
 
-/* Quran tab: a student's Quran average in the menu on their name, for the month shown and overall. */
-.qav{display:inline-flex;align-items:center;justify-content:center;min-width:2.8em;height:28px;padding:0 8px;border-radius:8px;font-weight:700;font-size:.9375rem;font-variant-numeric:tabular-nums;box-shadow:inset 0 0 0 1px rgba(19,36,58,.12)}
-.qav.none{background:none;box-shadow:none;color:var(--mute);font-weight:500}
-.qmav{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
-.qmav .qmml{margin-right:auto}
-.qmap{display:inline-flex;align-items:center;gap:6px}
-.qmap small{font-size:.75rem;color:var(--mute)}
+/* Quran tab: a student's Quran average in the menu on their name, styled like Current target (month shown, overall). */
+.qml.qmav{margin-bottom:0;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.qml .qmsep{display:inline-block;width:12px}
 
 /* Progress, Quran scores: a row per student with a bar out of 5 in the score colours. */
 #vD[data-v="qs"] #posCap{display:none}

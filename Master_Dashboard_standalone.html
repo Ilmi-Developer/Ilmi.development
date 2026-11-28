@@ -2848,13 +2848,9 @@ html[data-mode="dark"] .repb.has{color:#1c2230}
  .plist .phl td[data-label="Score"]:not(.zero){display:block;grid-column:2;grid-row:2;justify-self:end;font-variant-numeric:tabular-nums}
 }
 
-/* Quran tab: a student's Quran average in the menu on their name, for the month shown and overall. */
-.qav{display:inline-flex;align-items:center;justify-content:center;min-width:2.8em;height:28px;padding:0 8px;border-radius:8px;font-weight:700;font-size:.9375rem;font-variant-numeric:tabular-nums;box-shadow:inset 0 0 0 1px rgba(19,36,58,.12)}
-.qav.none{background:none;box-shadow:none;color:var(--mute);font-weight:500}
-.qmav{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
-.qmav .qmml{margin-right:auto}
-.qmap{display:inline-flex;align-items:center;gap:6px}
-.qmap small{font-size:.75rem;color:var(--mute)}
+/* Quran tab: a student's Quran average in the menu on their name, styled like Current target (month shown, overall). */
+.qml.qmav{margin-bottom:0;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.qml .qmsep{display:inline-block;width:12px}
 
 /* Progress, Quran scores: a row per student with a bar out of 5 in the score colours. */
 #vD[data-v="qs"] #posCap{display:none}
@@ -3825,7 +3821,6 @@ function qGeo(W,f,n){if(W<600){var bw=Math.round(Math.min(84,Math.max(64,W*.2)))
  return {lo:lo,hi:hi,w:w,nameW:nameW,houseW:houseW,x:function(k){return k<=0?(k+lo)*w+(k===0?nameW:0):lo*w+nameW+w+houseW+(k-1)*w}}}
 /* A student's average Quran score in a month ("2026-11"), absences left out: "3.8", or "" with no scores. */
 function qMonthAvg(s,m){return avg(marks(Object.keys(s.q).filter(function(d){return d.slice(0,7)===m}).map(function(d){return s.q[d]})))}
-function qAvgPill(v){if(v==="")return '<span class="qav none" title="No scores">–</span>';var c=qcol(Math.round(+v));return '<span class="qav" style="background:'+c+';color:'+onC(c)+'">'+v+'</span>'}
 function qOp(k,G){if(k<-G.lo||k>G.hi)return 0;var a=Math.abs(k);return a===0?1:1-a*(.24/Math.max(G.lo,G.hi,1))}
 /* A level test's score on the Quran sheet glows. Hovering it (a mouse) shows a small label with the focus areas the
    tester picked and whether they left a note; clicking or tapping it opens a tile over the blurred page with the
@@ -4091,9 +4086,9 @@ var QMN=-1;
 function qMenuClose(back){var m=document.querySelector(".qboard .qmenu:not(.mo-ghost)");if(m)fxOut(m,"pop",function(){m.remove()});var b=QB().querySelector('.qnb[data-ni="'+QMN+'"]');if(b){b.setAttribute("aria-expanded","false");if(back)b.focus()}QMN=-1}
 /* The Quran average in a student's menu on the Quran tab: for the month of the day shown, and over everything
    recorded. Absences are left out. */
-function qMenuAvg(s){var m=QF.slice(0,7),mn=qDate(QF).toLocaleDateString("en-GB",{month:"long"});
- return '<div class="qmav" role="group" aria-label="Quran average for '+esc(s.name)+'"><span class="qmml">Quran average</span>'
-  +'<span class="qmap"><small>'+esc(mn)+'</small>'+qAvgPill(qMonthAvg(s,m))+'</span><span class="qmap"><small>Overall</small>'+qAvgPill(qavg(s))+'</span></div>'}
+function qMenuAvg(s){var m=QF.slice(0,7),mn=qDate(QF).toLocaleDateString("en-GB",{month:"short"});
+ function v(x){return '<b class="qmtg"'+(x===""?'':' style="--lc:'+qcol(Math.round(+x))+'"')+'>'+(x===""?'–':x)+'</b>'}
+ return '<p class="qml qmav">Quran average<span>'+esc(mn)+v(qMonthAvg(s,m))+'<i class="qmsep"></i>Overall'+v(qavg(s))+'</span></p>'}
 function qMenu(i,keep){var B=QB(),s=S[i],b=B.querySelector('.qnb[data-ni="'+i+'"]');if(!s||!b){qMenuClose();return}
  var act=document.activeElement,af=keep&&act&&act.closest&&act.closest(".qmenu")?act.dataset.mk:null,old=B.querySelector(".qmenu:not(.mo-ghost)");if(old)old.remove();
  if(!keep&&QMN>=0&&QMN!==i)qMenuClose();QMN=i;b.setAttribute("aria-expanded","true");var w=s.warn||0;
