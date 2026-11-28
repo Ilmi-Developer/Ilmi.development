@@ -2834,19 +2834,15 @@ html[data-mode="dark"] .repb.has{color:#1c2230}
 .phbar .phs select{min-width:200px}
 .phbar .cap{margin:0 0 0 auto;font-variant-numeric:tabular-nums}
 .plist .phl td.lead .lk{font-weight:600}
-.plist .phl td.act{width:1%;white-space:nowrap;text-align:right;padding:2px 8px}
 .plist .phl .fail{color:var(--bad-ink);font-weight:500}
 .plist .phl tr.phf td.lead .lk{font-weight:500}
-.plist .phl .phx{width:32px;height:32px;color:var(--mute)}
-.plist .phl .phx:hover,.plist .phl .phx:focus-visible{color:var(--bad-ink)}
 @media (max-width:640px){
  .phbar .cap{margin-left:0;flex-basis:100%}
- .plist .phl tr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;column-gap:8px;row-gap:2px;padding:8px 4px 8px 12px}
+ .plist .phl tr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;row-gap:2px;padding:8px 12px}
  .plist .phl td{display:block;padding:0;width:auto;text-align:left;font-size:.8125rem;color:var(--ink-2)}
  .plist .phl td::before{display:none}
  .plist .phl td.lead{grid-column:1;grid-row:1;font-size:.9375rem}
  .plist .phl td[data-label="Target passed"]{grid-column:2;grid-row:1;justify-self:end}
- .plist .phl td.act{grid-column:3;grid-row:1/3;padding:0}
  .plist .phl td[data-label="Date"]{grid-column:1;grid-row:2}
  .plist .phl td[data-label="Level"],.plist .phl td[data-label="Score"]{display:none}
  .plist .phl td[data-label="Score"]:not(.zero){display:block;grid-column:2;grid-row:2;justify-self:end;font-variant-numeric:tabular-nums}
@@ -3628,10 +3624,10 @@ function histRemove(b){if(!b)return;var i=+b.dataset.hi,s=S[i],k=+b.dataset.hk,c
 /* The Pass list (Progress): every Memo pass in the class on a page of its own, newest first, for a teacher to scan.
    It filters by period (LP), by student (LS, the student's name, so it survives a re-sort of the class) and can take
    in fails (LK). The Student, Date and Target headings sort (LO, with LD the direction). The score comes from the
-   Memo test the pass was recorded with; a past pass added by hand has none. */
+   Memo test the pass was recorded with; a past pass added by hand has none. It only shows passes: removing one is
+   done on Pass history. */
 var LP="m",LK="p",LS="",LO="t",LD=-1,
- LSRT='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
- LDEL='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
+ LSRT='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
 function lFrom(){var n=new Date();if(LP==="w")return [wk0(Date.now()),Infinity];if(LP==="m")return [ms0(),Infinity];
  if(LP==="lm")return [new Date(n.getFullYear(),n.getMonth()-1,1).getTime(),ms0()];return [-Infinity,Infinity]}
 function lDay(t){var d=new Date(t),o={weekday:"short",day:"numeric",month:"short"};if(d.getFullYear()!==new Date().getFullYear())o.year="numeric";return d.toLocaleDateString("en-GB",o)}
@@ -3650,20 +3646,18 @@ function plist(){if(LS&&!S.some(function(s){return s.name===LS}))LS="";
  if(!E.length){$("plist").innerHTML='<div class="empty"><b>'+(all.length?'Nothing recorded '+(per||'for '+esc(LS)):'No passes or fails recorded yet')+'</b>'
   +(all.length&&LP!=="a"?'<button type="button" class="btn sm quiet" data-lp="a">Show all</button>':all.length?'':'They appear here as soon as you add one.')+'</div>';return}
  function th(k,lab){var on=LO===k;return '<th scope="col"'+(on?' aria-sort="'+(LD>0?'ascending':'descending')+'"':'')+'><button type="button" class="srt'+(on?' on'+(LD>0?'':' dn'):'')+'" data-lo="'+k+'">'+lab+LSRT+'</button></th>'}
- $("plist").innerHTML='<div class="tablewrap"><table class="tbl stackable dir phl"><thead><tr>'+th("n","Student")+th("t","Date")+th("l","Target passed")+'<th scope="col">Level</th><th scope="col" class="num">Score</th><th scope="col"><span class="sr-only">Remove</span></th></tr></thead><tbody>'
+ $("plist").innerHTML='<div class="tablewrap"><table class="tbl stackable dir phl"><thead><tr>'+th("n","Student")+th("t","Date")+th("l","Target passed")+'<th scope="col">Level</th><th scope="col" class="num">Score</th></tr></thead><tbody>'
   +E.map(function(e){var s=S[e.i],sc=e.f?null:lScore(s,e.k);
    return '<tr'+(e.f?' class="phf"':'')+'><td class="lead"><button type="button" class="lk" data-ls="'+esc(s.name)+'" title="Show only '+esc(s.name)+'">'+esc(s.name)+'</button></td>'
     +'<td data-label="Date" class="c-l">'+lDay(e.t)+'</td>'
     +'<td data-label="Target passed">'+(e.f?'<span class="fail">Not passed</span>':chip(lc(e.l),esc(e.x)))+'</td>'
     +'<td data-label="Level">'+(e.f?'<span class="zero">–</span>':esc(lLevel(e.l)))+'</td>'
-    +'<td data-label="Score" class="num'+(sc==null?' zero':'')+'">'+(sc==null?'–':sc+'/5')+'</td>'
-    +'<td class="act"><button class="ibtn phx" type="button" data-hi="'+e.i+'" data-hk="'+e.k+'"'+(e.f?' data-hf="1"':'')+' aria-label="Remove '+(e.f?'fail':'pass '+esc(e.x))+' for '+esc(s.name)+' on '+ds(e.t)+'" title="Remove">'+LDEL+'</button></td></tr>'}).join("")
+    +'<td data-label="Score" class="num'+(sc==null?' zero':'')+'">'+(sc==null?'–':sc+'/5')+'</td></tr>'}).join("")
   +'</tbody></table></div>'}
 $("lS").addEventListener("change",function(){LS=this.value;plist()});
 $("plist").addEventListener("click",function(e){var p=e.target.closest("[data-lp]");if(p){setSeg("lP",p.dataset.lp);return}
  var o=e.target.closest("[data-lo]");if(o){var k=o.dataset.lo;if(LO===k)LD=-LD;else{LO=k;LD=k==="t"?-1:1}plist();var f=$("plist").querySelector('[data-lo="'+k+'"]');if(f)f.focus();return}
- var w=e.target.closest("[data-ls]");if(w){LS=LS===w.dataset.ls?"":w.dataset.ls;plist();$("lS").focus();return}
- histRemove(e.target.closest("[data-hi]"))});
+ var w=e.target.closest("[data-ls]");if(w){LS=LS===w.dataset.ls?"":w.dataset.ls;plist();$("lS").focus()}});
 
 /* ---------- Class: Memo and Quran sheets ---------- */
 var TP="r",QP="r";
