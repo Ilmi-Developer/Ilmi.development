@@ -2844,6 +2844,28 @@ html[data-mode="dark"] .repb.has{color:#1c2230}
  .plist .phl td[data-label="Level"],.plist .phl td[data-label="Score"]{display:none}
  .plist .phl td[data-label="Score"]:not(.zero){display:block;grid-column:2;grid-row:2;justify-self:end;font-variant-numeric:tabular-nums}
 }
+
+/* Quran tab: each student's average for the month shown, beside House. */
+.qav{display:inline-flex;align-items:center;justify-content:center;min-width:3.2em;height:32px;padding:0 10px;border-radius:10px;font-weight:700;font-size:1rem;font-variant-numeric:tabular-nums;box-shadow:inset 0 0 0 1px rgba(19,36,58,.12)}
+.qav.none{background:none;box-shadow:none;color:var(--mute);font-weight:500}
+.qavgs .qn>*,.qr>*{transition:opacity .15s ease}
+.qfa{white-space:nowrap}
+.qph .qav{min-width:2.6em;height:30px;padding:0 6px;font-size:.9375rem}
+
+/* Progress, Quran scores: a row per student with a bar out of 5 in the score colours. */
+#vD[data-v="qs"] #posCap{display:none}
+.qssum{margin:0 0 12px}.qssum b{color:var(--ink)}
+.qsl{list-style:none;margin:0;padding:0}
+.qsl li{display:grid;grid-template-columns:minmax(120px,220px) minmax(0,1fr) 3.4em minmax(0,170px);align-items:center;gap:16px;padding:8px 0;border-bottom:1px solid var(--line)}
+.qsl li:last-child{border-bottom:0}
+.qsl .qsn{justify-self:start;font-weight:600;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.qsl .qsbar{height:12px;border-radius:99px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.qsl .qsbar i{display:block;height:100%;border-radius:99px}
+.qsl .qsv{justify-self:center;min-width:3em;padding:3px 0;border-radius:8px;text-align:center;font-variant-numeric:tabular-nums;font-weight:700}
+.qsl .qsv.zero{color:var(--mute);font-weight:500}
+.qsl .qsm{font-size:.8125rem;color:var(--mute);white-space:nowrap}
+@media (max-width:640px){.qsl li{grid-template-columns:minmax(0,1fr) 3.2em;gap:4px 12px}.qsl .qsbar{grid-column:1/-1;grid-row:2}.qsl .qsm{grid-column:1/-1;grid-row:3}}
+.qsl .qsn{text-decoration-line:none}.qsl .qsn:hover,.qsl .qsn:focus-visible{text-decoration-line:underline}
 </style>
 <a class="skip" href="#main">Skip to main content</a>
 <div class="shell">
@@ -2941,7 +2963,7 @@ ST002,Yusuf Ali,Male,Year 4,Yr4-B-QM-Sr Zainab,Yr4-B-AI-Br Idris</div>
  <div class="pane" data-pane="his" hidden><div class="sheetwrap" id="sheet" tabindex="0" aria-label="Memo sheet, scrollable"></div></div></section>
 
 <section id="vD" class="ws hide" role="tabpanel" aria-labelledby="tD">
- <div class="toolbar"><div class="seg" id="dV" role="group" aria-label="Show"><button type="button" data-v="lv" aria-pressed="true">Levels</button><button type="button" data-v="hi" aria-pressed="false">Pass history</button><button type="button" data-v="pl" aria-pressed="false">Pass list</button></div><p class="cap" id="posCap"></p></div>
+ <div class="toolbar"><div class="seg" id="dV" role="group" aria-label="Show"><button type="button" data-v="lv" aria-pressed="true">Levels</button><button type="button" data-v="qs" aria-pressed="false">Quran scores</button><button type="button" data-v="hi" aria-pressed="false">Pass history</button><button type="button" data-v="pl" aria-pressed="false">Pass list</button></div><p class="cap" id="posCap"></p></div>
  <div class="pane" data-pane="lv"><div class="g12 eq">
   <div class="grp s8"><h2>Position in the book</h2><ol class="lanes" id="lanes"></ol></div>
   <div class="grp s4 distg"><h2>Students by level</h2><div id="dist"></div></div>
@@ -2953,6 +2975,8 @@ ST002,Yusuf Ali,Male,Year 4,Yr4-B-QM-Sr Zainab,Yr4-B-AI-Br Idris</div>
     <div class="pf"><label>Student<select id="pS"></select></label><label>Date<input type="date" id="pD"></label><label>Target passed<select id="pT"></select></label><button class="btn p" id="pA" type="button">Add past pass</button></div></details>
    <div class="hist" id="hist"></div></div>
  </div></div>
+ <div class="pane" data-pane="qs" hidden><div class="grp" id="qsMod"><div class="mod-h"><h2>Quran scores</h2><div class="seg" id="qsP" role="group" aria-label="Period shown"><button type="button" data-p="m" aria-pressed="true">This month</button><button type="button" data-p="lm" aria-pressed="false">Last month</button><button type="button" data-p="a" aria-pressed="false">All</button></div></div>
+  <p class="cap qssum" id="qsC"></p><div id="qsL"></div></div></div>
  <div class="pane" data-pane="pl" hidden><div class="grp" id="plMod"><div class="mod-h"><h2>Pass list</h2><div class="seg" id="lP" role="group" aria-label="Period shown"><button type="button" data-p="w" aria-pressed="false">This week</button><button type="button" data-p="m" aria-pressed="true">This month</button><button type="button" data-p="lm" aria-pressed="false">Last month</button><button type="button" data-p="a" aria-pressed="false">All</button></div></div>
   <div class="phbar"><label class="phs">Student<select id="lS"></select></label><div class="seg" id="lK" role="group" aria-label="Shown"><button type="button" data-k="p" aria-pressed="true">Passes</button><button type="button" data-k="f" aria-pressed="false">With fails</button></div><p class="cap" id="lC" aria-live="polite"></p></div>
   <div class="plist" id="plist"></div></div></div>
@@ -3651,6 +3675,24 @@ function plist(){if(LS&&!S.some(function(s){return s.name===LS}))LS="";
     +'<td data-label="Level">'+(e.f?'<span class="zero">–</span>':esc(lLevel(e.l)))+'</td>'
     +'<td data-label="Score" class="num'+(sc==null?' zero':'')+'">'+(sc==null?'–':sc+'/5')+'</td></tr>'}).join("")
   +'</tbody></table></div>'}
+/* Quran scores (Progress): each student's average lesson score for a period, highest first, as a bar out of 5 in the
+   score colours, with how many scores and absences it comes from. Absences are left out of the average. */
+var QSP="m";
+function qsRange(){var n=new Date(),m=dk(ms0()).slice(0,7),l=dk(new Date(n.getFullYear(),n.getMonth()-1,1).getTime()).slice(0,7);
+ return QSP==="m"?function(d){return d.slice(0,7)===m}:QSP==="lm"?function(d){return d.slice(0,7)===l}:function(){return true}}
+function qscores(){var inP=qsRange(),per={m:"this month",lm:"last month",a:""}[QSP],all=[];
+ var R=S.map(function(s,i){var D=Object.keys(s.q).filter(inP),v=D.map(function(d){return s.q[d]}),m=marks(v);m.forEach(function(x){all.push(x)});
+  return {s:s,i:i,a:m.length?m.reduce(function(a,b){return a+b},0)/m.length:-1,n:m.length,ab:v.length-m.length}});
+ R.sort(function(a,b){return b.a-a.a||a.s.name.localeCompare(b.s.name)});
+ $("qsC").innerHTML=all.length?'Class average <b>'+avg(all)+'</b> out of 5 · '+plural(all.length,"score")+(per?' '+per:''):'';
+ if(!all.length){$("qsL").innerHTML='<div class="empty"><b>No Quran scores '+(per||'yet')+'</b>'+(QSP!=="a"?'<button type="button" class="btn sm quiet" data-qsp="a">Show all</button>':'Scores appear here once they are recorded on the Quran tab.')+'</div>';return}
+ $("qsL").innerHTML='<ol class="qsl">'+R.map(function(r){var has=r.a>=0,c=has?qcol(Math.round(r.a)):"",v=has?r.a.toFixed(1):"–";
+  return '<li><button type="button" class="lk qsn" data-qsi="'+r.i+'">'+esc(r.s.name)+'</button>'
+   +'<span class="qsbar" aria-hidden="true">'+(has?'<i style="width:'+(r.a/5*100)+'%;background:'+c+'"></i>':'')+'</span>'
+   +'<b class="qsv'+(has?'':' zero')+'"'+(has?' style="background:'+c+';color:'+onC(c)+'"':'')+'>'+v+'</b>'
+   +'<span class="qsm">'+(r.n?plural(r.n,"score"):'No scores')+(r.ab?' · '+plural(r.ab,"absence","absences"):'')+'</span></li>'}).join("")+'</ol>'}
+$("qsL").addEventListener("click",function(e){var p=e.target.closest("[data-qsp]");if(p){setSeg("qsP",p.dataset.qsp);return}
+ var b=e.target.closest("[data-qsi]");if(b)student(+b.dataset.qsi)});
 $("lS").addEventListener("change",function(){LS=this.value;plist()});
 $("plist").addEventListener("click",function(e){var p=e.target.closest("[data-lp]");if(p){setSeg("lP",p.dataset.lp);return}
  var o=e.target.closest("[data-lo]");if(o){var k=o.dataset.lo;if(LO===k)LD=-LD;else{LO=k;LD=k==="t"?-1:1}plist();var f=$("plist").querySelector('[data-lo="'+k+'"]');if(f)f.focus();return}
@@ -3772,11 +3814,17 @@ function qDate(k){var p=k.split("-");return new Date(+p[0],+p[1]-1,+p[2],12)}
    the house goes and the name takes its room, with the box on the right. */
 /* On a phone the day's box sits in the middle of the screen, under the date: names on the left (wrapping onto a
    second line when long), the house on the right. */
-function qGeo(W,f,n){if(W<600){var bw=Math.round(Math.min(84,Math.max(64,W*.2))),nw=Math.floor((W-bw)/2),hw=W-bw-nw;
-  return {lo:0,hi:0,phone:1,w:bw,nameW:nw,houseW:hw,x:function(k){return k<0?k*bw:k===0?nw:nw+bw+hw+(k-1)*bw}}}
+/* The sheet's columns. On the Quran tab (av) the House strip has an Average strip after it: the student's average
+   score for the month of the day shown. */
+function qGeo(W,f,n,av){if(W<600){var bw=Math.round(Math.min(84,Math.max(64,W*.2))),aw=av?Math.round(Math.max(58,(W-bw)*.2)):0,nw=Math.floor((W-bw-aw)*(av?.55:.5)),hw=W-bw-nw-aw;
+  return {lo:0,hi:0,phone:1,w:bw,nameW:nw,houseW:hw,avgW:aw,x:function(k){return k<0?k*bw:k===0?nw:nw+bw+hw+aw+(k-1)*bw}}}
  var side=W<540?1:W<860?2:3,nameW=Math.round(Math.min(230,Math.max(side===1?96:130,W*.19))),houseW=Math.round(Math.min(150,Math.max(side===1?72:96,W*.12))),
-  w=(W-nameW-houseW)/(2*side+1),lo=Math.min(f,Math.max(side,2*side-(n-1-f))),hi=Math.min(n-1-f,2*side-lo);
- return {lo:lo,hi:hi,w:w,nameW:nameW,houseW:houseW,x:function(k){return k<=0?(k+lo)*w+(k===0?nameW:0):lo*w+nameW+w+houseW+(k-1)*w}}}
+  avgW=av?Math.round(Math.min(120,Math.max(side===1?64:84,W*.09))):0,
+  w=(W-nameW-houseW-avgW)/(2*side+1),lo=Math.min(f,Math.max(side,2*side-(n-1-f))),hi=Math.min(n-1-f,2*side-lo);
+ return {lo:lo,hi:hi,w:w,nameW:nameW,houseW:houseW,avgW:avgW,x:function(k){return k<=0?(k+lo)*w+(k===0?nameW:0):lo*w+nameW+w+houseW+avgW+(k-1)*w}}}
+/* A student's average Quran score in a month ("2026-11"), absences left out: "3.8", or "" with no scores. */
+function qMonthAvg(s,m){return avg(marks(Object.keys(s.q).filter(function(d){return d.slice(0,7)===m}).map(function(d){return s.q[d]})))}
+function qAvgPill(v){if(v==="")return '<span class="qav none" title="No scores this month">–</span>';var c=qcol(Math.round(+v));return '<span class="qav" style="background:'+c+';color:'+onC(c)+'">'+v+'</span>'}
 function qOp(k,G){if(k<-G.lo||k>G.hi)return 0;var a=Math.abs(k);return a===0?1:1-a*(.24/Math.max(G.lo,G.hi,1))}
 /* A level test's score on the Quran sheet glows. Hovering it (a mouse) shows a small label with the focus areas the
    tester picked and whether they left a note; clicking or tapping it opens a tile over the blurred page with the
@@ -3835,12 +3883,12 @@ function qGrid(dir,k){k=k||QK;var M=k==="m",B=$(M?"mB":"qB");if(!B)return;if(k==
  var rec=S.filter(function(s){return s.q[QF]!==undefined});
  if(M)$("mSum").innerHTML=mSum();else $("qSum").innerHTML='<b>'+rec.length+' of '+S.length+'</b> recorded'+(marks(rec.map(function(s){return s.q[QF]})).length?' · average <b>'+avg(marks(rec.map(function(s){return s.q[QF]})))+'</b>':'');
  var W=B.clientWidth;if(!W)return; /* hidden: drawn when the tab opens */
- var G=qGeo(W,f,D.length);B.classList.toggle("qph",!!G.phone);var fb=40,top=B.getBoundingClientRect().top,
+ var G=qGeo(W,f,D.length,!M);B.classList.toggle("qph",!!G.phone);var fb=40,top=B.getBoundingClientRect().top,
   rh=fb+6,pad=rh-fb; /* pad: the room above the first box, the same as the gap between two boxes */
  /* The boxes are one size in every class, however many students it has; a long class scrolls. */
  B.style.setProperty("--rh",rh+"px");B.style.setProperty("--qt",(pad-(rh-fb)/2)+"px");B.style.setProperty("--w",G.w+"px");B.style.setProperty("--box",Math.min(fb,G.w-10)+"px");
  var act=document.activeElement,keep=act&&B.contains(act)&&act.dataset.qi!==undefined?+act.dataset.qi:-1;
- if(!B.querySelector(".qbody"))B.innerHTML='<div class="qhead" aria-hidden="true"><span class="qfh">Student</span><span class="qfh">House</span></div><div class="qbody"><div class="qrowhl" aria-hidden="true"></div><div class="qfix qnames"></div><div class="qfix qhouses"></div></div>';
+ if(!B.querySelector(".qbody"))B.innerHTML='<div class="qhead" aria-hidden="true"><span class="qfh">Student</span><span class="qfh">House</span>'+(M?'':'<span class="qfh qfa"></span>')+'</div><div class="qbody"><div class="qrowhl" aria-hidden="true"></div><div class="qfix qnames"></div><div class="qfix qhouses"></div>'+(M?'':'<div class="qfix qavgs"></div>')+'</div>';
  var H=B.querySelector(".qhead"),Y=B.querySelector(".qbody");if(!Y.dataset.w){Y.dataset.w=1;Y.addEventListener("scroll",function(){qPopClose()});qRowHover(Y)}
  var names=B.querySelector(".qnames"),houses=B.querySelector(".qhouses");
  Y.style.height=(S.length*rh+pad/2)+"px";
@@ -3851,6 +3899,10 @@ function qGrid(dir,k){k=k||QK;var M=k==="m",B=$(M?"mB":"qB");if(!B)return;if(k==
  var SN=shortNames(S);names.innerHTML=S.map(function(s,i){return '<span class="qn"><button type="button" class="qnb" data-ni="'+i+'" aria-haspopup="true" aria-expanded="'+(QMN===i)+'" title="'+esc(s.name)+'"><b>'+esc(SN[i])+'</b>'+(qStarOf(s)?'<span class="qsw" title="Star of the week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg><span class="sr-only">, star of the week</span></span>':'')+(s.warn?'<span class="qwd wl'+s.warn+'" title="'+WL[s.warn]+'"><span class="sr-only">, '+WL[s.warn]+'</span></span>':'')+'<svg class="qcar" viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span>'}).join("");
  houses.innerHTML=S.map(function(s){return '<span class="qn">'+(s.house?'<span class="qhs '+esc(s.house)+'"><span class="hdot '+esc(s.house)+'"></span>'+esc(s.house)+'</span>':'<span class="zero">No house</span>')+'</span>'}).join("");
  var fh=H.querySelectorAll(".qfh");fh[0].style.cssText=names.style.cssText;fh[1].style.cssText=houses.style.cssText;
+ var avgs=B.querySelector(".qavgs");if(avgs){var mo=QF.slice(0,7),mn=qDate(QF).toLocaleDateString("en-GB",{month:"long"});
+  avgs.style.transform="translateX("+(G.x(0)+G.w+G.houseW)+"px)";avgs.style.width=G.avgW+"px";fh[2].style.cssText=avgs.style.cssText;
+  fh[2].innerHTML='<span title="Average score in '+mn+', absences left out">'+(G.phone?'Avg':mn.slice(0,3)+' avg')+'</span>';
+  avgs.innerHTML=S.map(function(s){var v=qMonthAvg(s,mo);return '<span class="qn" title="'+esc(s.name)+(v?': average '+v+' out of 5 in '+mn:': no scores in '+mn)+'">'+qAvgPill(v)+'</span>'}).join("")}
  /* Columns from one beyond each edge, so new ones slide in from outside and old ones slide out. */
  var want={};for(var k=-G.lo-1;k<=G.hi+1;k++){var j=f+k;if(j>=0&&j<D.length)want[D[j]]=k}
  [[H,"qdh"],[Y,"qcol"]].forEach(function(pair){var box=pair[0],cls=pair[1],old={};
@@ -3982,7 +4034,7 @@ function qPop(btn){qPopClose();var s=S[+btn.dataset.qi];if(!s)return;var M=QK===
  B.appendChild(p);btn.setAttribute("aria-expanded","true");var r=btn.getBoundingClientRect(),b=B.getBoundingClientRect(),x=r.right-b.left+8;if(x+p.offsetWidth>B.clientWidth)x=Math.max(0,r.left-b.left-p.offsetWidth-8);
  p.style.left=x+"px";p.style.top=Math.max(0,r.top-b.top+(r.height-p.offsetHeight)/2)+"px";
  /* Only the boxes the picker actually sits over step aside; the student's other days, usually the earlier ones, keep showing their scores. */
- var pl=b.left+x,pr=pl+p.offsetWidth;Array.prototype.forEach.call(B.querySelectorAll(".qcol:not(.on)>.qr:nth-child("+(+btn.dataset.qi+1)+"),.qhouses>.qn:nth-child("+(+btn.dataset.qi+1)+")"),function(e){var c=(e.firstElementChild||e).getBoundingClientRect();if(c.width&&c.right>pl-4&&c.left<pr+4)e.classList.add("qhid")});(p.querySelector('[aria-pressed="true"]')||p.firstChild).focus()}
+ var pl=b.left+x,pr=pl+p.offsetWidth;Array.prototype.forEach.call(B.querySelectorAll(".qcol:not(.on)>.qr:nth-child("+(+btn.dataset.qi+1)+"),.qhouses>.qn:nth-child("+(+btn.dataset.qi+1)+"),.qavgs>.qn:nth-child("+(+btn.dataset.qi+1)+")"),function(e){var c=(e.firstElementChild||e).getBoundingClientRect();if(c.width&&c.right>pl-4&&c.left<pr+4)e.classList.add("qhid")});(p.querySelector('[aria-pressed="true"]')||p.firstChild).focus()}
 /* Quran homework for the class day, under the scores in the picker: 1 to 5, or 0 when it wasn't done. Kept on the
    student as hw {day: 0 to 5}. It is kept as a record; the term report's Quran Homework grade comes from passed level tests. */
 function hwRow(s){var h=(s.hw||{})[QF];return '<div class="qhwr" role="group" aria-label="Homework for '+esc(s.name)+'"><span class="qhwl">Homework</span>'
@@ -4327,7 +4379,7 @@ function render(){
  var d=new Date(),ms=new Date(d.getFullYear(),d.getMonth(),1).getTime();S.forEach(function(s){s.mp=s.log.filter(function(t){return t>=ms}).length});
  classBand();
  quran();sheet();memo();
- lanes();$("dist").innerHTML=distHtml(S);$("wk").innerHTML=weekChart(allLogs(S));past();plist();
+ lanes();$("dist").innerHTML=distHtml(S);$("wk").innerHTML=weekChart(allLogs(S));past();plist();qscores();
  if(CUR==="G")repDraw();
  }
 
@@ -4664,9 +4716,9 @@ function trSwap(w){w.classList.remove("swap");void w.offsetWidth;w.classList.add
 function swapIn(box){if(!box||!box.animate||QM.matches)return;Array.prototype.forEach.call(box.children,function(c,i){if(i>24)return;
  c.animate([{opacity:0,transform:"translateY(6px)"},{opacity:1,transform:"none"}],{duration:260,delay:Math.min(i,10)*28,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"})})}
 function setSeg(id,v){var g=$(id);Array.prototype.forEach.call(g.querySelectorAll("button"),function(b){var k=b.dataset.p||b.dataset.k||b.dataset.t;b.setAttribute("aria-pressed",k===v)});
- if(id==="hP")HP=v;if(id==="lP")LP=v;if(id==="lK")LK=v;if(id==="tP")TP=v;if(id==="qP")QP=v;if(id==="rP"){RP=v;master();swapIn($("mst").querySelector(".rk4"));return}
+ if(id==="hP")HP=v;if(id==="lP")LP=v;if(id==="qsP")QSP=v;if(id==="lK")LK=v;if(id==="tP")TP=v;if(id==="qP")QP=v;if(id==="rP"){RP=v;master();swapIn($("mst").querySelector(".rk4"));return}
  if(CID)render()}
-["hP","lP","lK","tP","qP"].forEach(function(id){$(id).addEventListener("click",function(e){var b=e.target.closest("button");if(b)setSeg(id,b.dataset.p||b.dataset.k||b.dataset.t)})});
+["hP","lP","lK","qsP","tP","qP"].forEach(function(id){$(id).addEventListener("click",function(e){var b=e.target.closest("button");if(b)setSeg(id,b.dataset.p||b.dataset.k||b.dataset.t)})});
 /* Views inside a class tab (Quran, Memo, Progress): one pane at a time, kept while moving between classes. */
 var VW={Q:"rec",D:"lv",T:"day"};
 function view(k,v){VW[k]=v;var sec=$("v"+k);sec.setAttribute("data-v",v);Array.prototype.forEach.call(sec.querySelectorAll(".pane"),function(p){p.hidden=p.dataset.pane!==v});

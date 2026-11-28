@@ -2138,3 +2138,25 @@ html[data-mode="dark"] .repb.has{color:#1c2230}
  .plist .phl td[data-label="Level"],.plist .phl td[data-label="Score"]{display:none}
  .plist .phl td[data-label="Score"]:not(.zero){display:block;grid-column:2;grid-row:2;justify-self:end;font-variant-numeric:tabular-nums}
 }
+
+/* Quran tab: each student's average for the month shown, beside House. */
+.qav{display:inline-flex;align-items:center;justify-content:center;min-width:3.2em;height:32px;padding:0 10px;border-radius:10px;font-weight:700;font-size:1rem;font-variant-numeric:tabular-nums;box-shadow:inset 0 0 0 1px rgba(19,36,58,.12)}
+.qav.none{background:none;box-shadow:none;color:var(--mute);font-weight:500}
+.qavgs .qn>*,.qr>*{transition:opacity .15s ease}
+.qfa{white-space:nowrap}
+.qph .qav{min-width:2.6em;height:30px;padding:0 6px;font-size:.9375rem}
+
+/* Progress, Quran scores: a row per student with a bar out of 5 in the score colours. */
+#vD[data-v="qs"] #posCap{display:none}
+.qssum{margin:0 0 12px}.qssum b{color:var(--ink)}
+.qsl{list-style:none;margin:0;padding:0}
+.qsl li{display:grid;grid-template-columns:minmax(120px,220px) minmax(0,1fr) 3.4em minmax(0,170px);align-items:center;gap:16px;padding:8px 0;border-bottom:1px solid var(--line)}
+.qsl li:last-child{border-bottom:0}
+.qsl .qsn{justify-self:start;font-weight:600;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.qsl .qsbar{height:12px;border-radius:99px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.qsl .qsbar i{display:block;height:100%;border-radius:99px}
+.qsl .qsv{justify-self:center;min-width:3em;padding:3px 0;border-radius:8px;text-align:center;font-variant-numeric:tabular-nums;font-weight:700}
+.qsl .qsv.zero{color:var(--mute);font-weight:500}
+.qsl .qsm{font-size:.8125rem;color:var(--mute);white-space:nowrap}
+@media (max-width:640px){.qsl li{grid-template-columns:minmax(0,1fr) 3.2em;gap:4px 12px}.qsl .qsbar{grid-column:1/-1;grid-row:2}.qsl .qsm{grid-column:1/-1;grid-row:3}}
+.qsl .qsn{text-decoration-line:none}.qsl .qsn:hover,.qsl .qsn:focus-visible{text-decoration-line:underline}
