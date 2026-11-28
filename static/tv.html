@@ -12,7 +12,7 @@
 /* Student-facing display, in Ilmi's olive and cream. Every slide is a still from an Islamic place or story (the Kaaba in the Prophet's time,
    Masjid an-Nabawi, Al-Aqsa, Cave Hira, Cave Thawr, the Ark, the parting of the sea, the split moon) that keeps moving
    while it is on: washing and trees in the wind, water, light. On the Presenter the class's students ride through by name. Slides change every
-   5 seconds, on a TV and on the Presenter, with a crossfade and a slow push in, so the screen never cuts. Everything is sized in vh for a 16:9 TV. */
+   8 seconds on a TV (5 on a class's Presenter), with a crossfade and a slow push in, so the screen never cuts. Everything is sized in vh for a 16:9 TV. */
 :root{--navy:#3b4524;--ink:#22231b;--mute:#5d5b48;--gold:#f5c542;--gold2:#d99a00;--silver:#dfe6ee;--silver2:#9fb0c2;--bronze:#efaa72;--bronze2:#b86a2e;
  --makkah:#e9a400;--aqsa:#2a9fe6;--madinah:#1fae72;color-scheme:dark}
 *{box-sizing:border-box}
@@ -209,8 +209,8 @@ footer i.run{width:100%;transition:width linear}
 .empty{margin:auto;background:rgba(0,40,72,.82);border-radius:3vh;padding:4vh 4vw;font-size:4.4vh;font-weight:800;text-align:center;animation:pop .9s .6s both}
 .empty small{display:block;font-size:2.6vh;color:#cfe0f0;font-weight:600;margin-top:1vh}
 /* ---------- Names that take turns ---------- */
-.cycle{flex:1;min-height:0;position:relative;margin:0 0 7vh}
-.names{position:absolute;inset:0;display:grid;gap:2vh 1.6vw;align-content:center;justify-content:center}
+.cycle{flex:1;min-height:0;position:relative;margin:2vh 0 7vh}
+.names{position:absolute;inset:0;display:grid;gap:2vh 1.6vw;align-content:safe center;justify-content:center} /* safe: a page too tall overflows downwards, where the shrink in cycle() can see it, never up under the title */
 .names.leave .nc{animation:leave .6s both ease-in}
 .nc{background:#fdfaf2;color:var(--ink);border-radius:2.4vh;padding:2.2vh 2vw 2.4vh;box-shadow:0 .8vh 0 rgba(30,34,16,.22);border-left:1vh solid var(--hc,#d6d3c0);min-width:0;animation:pop .75s both cubic-bezier(.3,1.5,.5,1)}
 .nc .pn{display:block;font-size:1em;font-weight:800;line-height:1.1;overflow-wrap:anywhere}
@@ -289,7 +289,6 @@ footer i.run{width:100%;transition:width linear}
 <nav id="ctl" hidden><button type="button" id="fs" class="ico" aria-label="Full screen" title="Full screen"><svg class="fs-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><svg class="fs-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button><button type="button" id="close" hidden>Close</button></nav>
 <script>
 (function(){
-var SLIDE_MS=5000,DATA_MS=60000; // every slide is on for 5 seconds, on TV screens and on the Presenter
 /* /present/<token> is a teacher's Presenter: the same scenes, for one class, with its students riding through. Like a
    TV screen's link it needs no sign-in: the dashboard's Presenter button makes a new link each time, and the first tab
    to open it claims it with a key kept in this tab's sessionStorage, so it works here until the tab is closed. */
@@ -297,6 +296,7 @@ var path=location.pathname.replace(/\/+$/,""),LIVE=/^\/present\/([\w.-]+)$/.exec
  VIEW="",URL=path==="/tv"?"/api/tv":path+"/data";
 if(LIVE)try{VIEW=sessionStorage.getItem(LK)||""}catch(e){}
 var CLASSY=PRESENT; // the class's own slides, with its students riding through
+var SLIDE_MS=CLASSY?5000:8000,DATA_MS=60000; // each slide is on for 8 seconds on TV screens, 5 on a class's Presenter
 var MAXPAGES=Math.max(1,Math.floor(SLIDE_MS/5000)); // each page of a list is on for at least five seconds
 /* The brand pill shows the site title the server put there (tv.page), or Ilmi; Presenter puts the class above it. */
 var SITE=$("brand").textContent;
@@ -750,9 +750,8 @@ var SLIDES=[
  {id:"qaidah",world:"madinah",kind:"qaidah",title:"Qaidah level and book passes",sub:function(){return "Most Qaidah levels passed in "+month()+", and every book finished"},ranks:qaidahBands,empty:"No Qaidah level or book passes yet this month."},
  {id:"memo-primary",world:"aqsa",kind:"memo",title:"Top Class for Memorisation",stage:"(Primary Years)",sub:function(){return "Years 2 to 6, in "+month()},steps:function(){return data.classes.memo.primary},unit:"pass",empty:"No primary memorisation passes yet."},
  {id:"memo-secondary",world:"makkah",kind:"memo",title:"Top Class for Memorisation",stage:"(Secondary Years)",sub:function(){return "Years 7 to 10, in "+month()},steps:function(){return data.classes.memo.secondary},unit:"pass",empty:"No secondary memorisation passes yet."},
- {id:"houses",world:"festival",kind:"all",title:"House points",sub:function(){return "The house leaderboard"},board:schoolHouses,unit:"point"},
- {id:"last",world:"moon",kind:"all",title:"Last month's winners",stage:function(){return "("+(data.last&&data.last.month||"")+")"},sub:function(){return "First place in each category, looking back at last month"},wins:lastWins}];
-/* A class's Presenter: this month's tops in the class. */
+ {id:"memo-tops",world:"hira",kind:"memo",title:"Top memoriser in each class",sub:function(){return "Most memorisation passes in "+month()},list:function(){return data.memo_tops||[]},empty:"No memorisation passes yet this month.",per:9},
+ {id:"houses",world:"festival",kind:"all",title:"House points",sub:function(){return "The house leaderboard"},board:schoolHouses,unit:"point"}];/* A class's Presenter: this month's tops in the class. */
 var QD=3; // Quran scores a student needs this month to be ranked (QURAN_DAYS in tv.py)
 var PSLIDES=[
  {id:"glance",world:"ark",kind:"all",title:"Our class this month",sub:function(){return "Everything "+data["class"]+" has done in "+month()},glance:1,count:function(){return glanceTiles()}},
@@ -776,9 +775,12 @@ function build(s){s.w=typeof s.world==="string"?s.world:s.world[(s.turn=(s.turn|
  return el}
 /* A list takes turns a page at a time so everyone is seen within the slide's time:
    up to six pages, each at least five seconds (so one page on the Presenter's 5-second slides), as many names on a page as that needs.
-   Stars of the week are all on one page (one per class), as big as fits. */
+   Stars of the week are all on one page (one per class), as big as fits. A slide with per (the top memoriser in each
+   class) shows that many cards on a page instead, and stays on for a full slide's time per page, so 18 classes are two
+   pages of 9 over 16 seconds. */
+function slideMs(s){return s.per&&s.list?SLIDE_MS*Math.max(1,Math.ceil(s.list().length/s.per)):SLIDE_MS}
 function cycle(el,s){var L=s.list(),box=el.querySelector(".cycle");if(!L.length){box.innerHTML='<div class="empty">'+esc(s.empty)+'<small>Keep going!</small></div>';return}
- var pages=s.one?1:Math.min(L.length,6,MAXPAGES),per=Math.ceil(L.length/pages),i=0,pg=el.querySelector(".pg");pages=Math.ceil(L.length/per);
+ var pages=s.one?1:s.per?Math.ceil(L.length/s.per):Math.min(L.length,6,MAXPAGES),per=Math.ceil(L.length/pages),i=0,pg=el.querySelector(".pg");pages=Math.ceil(L.length/per);
  var cols=per===4?2:per<=3?per:per<=9?3:per<=16?4:per<=20?5:6,size=per===1?12:per<=2?8.4:per<=4?7:per<=6?6.4:per<=9?5.8:per<=16?5.2:4;
  function draw(){var P=L.slice(i*per,i*per+per),g=document.createElement("div");g.className="names"+(per===1?" solo":"");
   g.style.gridTemplateColumns=per===1?"minmax(0,64vw)":"repeat("+Math.min(cols,P.length)+",minmax(0,"+(per<=2?40:per===4?38:per<=9?28:Math.floor(88/cols))+"vw))";g.style.fontSize=size+"vh";
@@ -786,7 +788,7 @@ function cycle(el,s){var L=s.list(),box=el.querySelector(".cycle");if(!L.length)
   var old=box.querySelector(".names:not(.leave)");if(old){old.classList.add("leave");setTimeout(function(){old.remove()},650)}
   box.appendChild(g);var f=size;while(f>2.4&&g.scrollHeight>box.clientHeight+2){f-=.2;g.style.fontSize=f+"vh"}
   pg.textContent=pages>1?(i+1)+" of "+pages:""}
- draw();if(pages>1)PT=setInterval(function(){i=(i+1)%pages;draw()},SLIDE_MS/pages)}
+ draw();if(pages>1)PT=setInterval(function(){i=(i+1)%pages;draw()},s.per?SLIDE_MS:SLIDE_MS/pages)}
 function confetti(el){if(RM)return;var c=el.querySelector(".p1 .step");if(!c)return;var r=c.getBoundingClientRect(),C=["#ffd23f","#ff5d73","#4fc3ff","#7ee06a","#c77dff","#fff"];
  for(var i=0;i<46;i++){var p=document.createElement("i");p.className="confetti";p.style.background=pick(C);p.style.left=(r.left+r.width/2)+"px";p.style.top=(r.top)+"px";el.appendChild(p);
   var dx=rnd(-30,30),dy=rnd(-55,-25);var a=p.animate([{transform:"translate(0,0) rotate(0)",opacity:1},{transform:"translate("+dx+"vw,"+dy+"vh) rotate("+rnd(200,700)+"deg)",opacity:1,offset:.45},{transform:"translate("+dx*1.3+"vw,"+(dy+60)+"vh) rotate("+rnd(700,1200)+"deg)",opacity:0}],{duration:rnd(2600,3800),delay:1200,easing:"cubic-bezier(.2,.6,.4,1)",fill:"both"});
@@ -803,8 +805,8 @@ function show(){if(!data)return;clearTimeout(ST);clearInterval(PT);clearInterval
  if(s.board)PT=setInterval(function(){confetti(el)},9000); // the house leaderboard keeps celebrating
  // Only the Presenter has riders, carrying the class's names; the TV's scenes move on their own.
  if(CLASSY){var box=el.querySelector(".carriers"),kind=W[s.w].rider;setTimeout(function(){ride(box,kind)},1800);RT=setInterval(function(){ride(box,kind)},7000)}
- var p=$("prog");p.className="";p.style.transitionDuration="0ms";void p.offsetWidth;p.style.transitionDuration=SLIDE_MS+"ms";p.className="run";
- ST=setTimeout(show,SLIDE_MS)}
+ var p=$("prog");p.className="";p.style.transitionDuration="0ms";void p.offsetWidth;var ms=slideMs(s);p.style.transitionDuration=ms+"ms";p.className="run";
+ ST=setTimeout(show,ms)}
 function ended(t){$("off").style.display="flex";$("off").textContent=t||"This Presenter link has ended. Press Presenter on the dashboard to open a new one."}
 function load(){fetch(URL,{credentials:"same-origin",cache:"no-store",headers:LIVE?{"X-View":VIEW}:{}}).then(function(r){
   if(LIVE&&r.status===410){try{sessionStorage.removeItem(LK)}catch(e){}clearInterval(LT);ended();return null}
