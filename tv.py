@@ -244,7 +244,8 @@ def summary(rows, now=None, teachers=(), extra=None):
             most = max(n for n, _, _ in class_best)
             best = sorted(((name, house) for n, name, house in class_best if n == most), key=lambda b: natural(b[0]))
             houses_won = {h for _, h in best}
-            memo_tops.append({"name": " and ".join(n for n, _ in best), "class": label, "n": most,
+            who = [n for n, _ in best]
+            memo_tops.append({"name": ", ".join(who[:-1]) + " and " + who[-1] if len(who) > 1 else who[0], "class": label, "n": most,
                               "house": best[0][1] if len(houses_won) == 1 else "",
                               "label": str(most) + (" pass" if most == 1 else " passes")})
         star = week_star(students, last_week)
