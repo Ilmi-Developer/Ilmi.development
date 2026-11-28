@@ -910,14 +910,15 @@ button.mc:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--focus)}
 .qnb[aria-expanded="true"] .qcar{transform:rotate(180deg)}
 .qwd{flex:none;width:8px;height:8px;border-radius:50%}
 .qwd.wl1{background:var(--w1)}.qwd.wl2{background:var(--w2)}.qwd.wl3{background:var(--w3)}
-.qmenu{position:absolute;z-index:6;width:280px;max-width:calc(100% - 8px);padding:12px;background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r-lg);box-shadow:var(--shadow-lift);animation:qpIn .16s cubic-bezier(.2,.8,.2,1)}
-.qmh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--line)}
-.qmh b{font-family:var(--font-display);font-weight:600;font-size:1.0625rem}
+.qmenu{position:absolute;z-index:6;width:300px;max-width:calc(100% - 8px);padding:12px;background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r-lg);box-shadow:var(--shadow-lift);animation:qpIn .16s cubic-bezier(.2,.8,.2,1)}
+/* A long name takes the top line on its own and the merit buttons move under it, never off the edge. */
+.qmh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.qmh b{min-width:0;overflow-wrap:anywhere;font-family:var(--font-display);font-weight:600;font-size:1.0625rem}
 .qml{display:flex;justify-content:space-between;margin:8px 0 8px;font-size:.75rem;font-weight:500;color:var(--mute)}
 .qml span{font-weight:500;color:var(--ink-2)}
 .qml .qmtg{margin-left:4px;padding:1px 8px;border-radius:999px;font-weight:600;color:var(--ink);background:color-mix(in srgb,var(--lc,var(--line-2)) 22%,var(--paper))}
 .qmw{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
-.qmw button{min-height:34px;padding:4px 8px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);font:inherit;font-size:.8125rem;font-weight:500;color:var(--ink-2);cursor:pointer}
+.qmw button{min-height:34px;padding:4px 6px;white-space:nowrap;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);font:inherit;font-size:.8125rem;font-weight:500;color:var(--ink-2);cursor:pointer}
 .qmw button:hover{background:var(--surface-2)}
 .qmw .wb1[aria-pressed="true"]{background:#fbefc9;border-color:#e2c56d;color:var(--w1-ink)}
 .qmw .wb2[aria-pressed="true"]{background:#f9dcc8;border-color:#e3a57c;color:#7a3410}
@@ -927,7 +928,7 @@ button.mc:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--focus)}
 .qmtn{font-size:.875rem}.qmtn small{color:var(--mute)}
 .qmtr>b{min-width:2ch;text-align:right}
 .qmtr .tk,.qmm .tk{width:34px;min-height:32px}
-.qmm{display:flex;align-items:center;gap:8px}.qmml{font-size:.75rem;font-weight:500;color:var(--mute)}.qmm>b{min-width:2ch;text-align:right}
+.qmm{display:flex;flex:none;margin-left:auto;align-items:center;gap:8px}.qmml{font-size:.75rem;font-weight:500;color:var(--mute)}.qmm>b{min-width:2ch;text-align:right}
 .mrec{margin:16px 0}.mrec h3{font-size:1rem;font-weight:600;margin:0 0 8px}
 /* Settings: one column of rows in the same quiet card style as the Quran and Memo tabs. */
 .sets{max-width:780px;display:flex;flex-direction:column;gap:8px}
@@ -2117,3 +2118,44 @@ html[data-mode="dark"] .repb.has{color:#1c2230}
 .repgl .repb.sm,.repgl .repb.sm.has{background:none;border:0;color:var(--ink);font-size:1rem;font-weight:700}
 .repgl li.ef .repb.sm.has{background:var(--navy);color:#fff;border-radius:var(--r)}
 @media print{.prp .repgl li.ef .repb.sm.has{background:#4d5a2c;color:#fff}}
+
+/* Pass list (Progress): every pass on a page of its own, with filters above and sortable headings. */
+#vD[data-v="pl"] #posCap{display:none}
+.phbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 12px}
+.phbar .phs{display:flex;align-items:center;gap:8px;font-size:.875rem;color:var(--ink-2)}
+.phbar .phs select{min-width:200px}
+.phbar .cap{margin:0 0 0 auto;font-variant-numeric:tabular-nums}
+.plist .phl td.lead .lk{font-weight:600}
+.plist .phl .fail{color:var(--bad-ink);font-weight:500}
+.plist .phl tr.phf td.lead .lk{font-weight:500}
+@media (max-width:640px){
+ .phbar .cap{margin-left:0;flex-basis:100%}
+ .plist .phl tr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;row-gap:2px;padding:8px 12px}
+ .plist .phl td{display:block;padding:0;width:auto;text-align:left;font-size:.8125rem;color:var(--ink-2)}
+ .plist .phl td::before{display:none}
+ .plist .phl td.lead{grid-column:1;grid-row:1;font-size:.9375rem}
+ .plist .phl td[data-label="Target passed"]{grid-column:2;grid-row:1;justify-self:end}
+ .plist .phl td[data-label="Date"]{grid-column:1;grid-row:2}
+ .plist .phl td[data-label="Level"],.plist .phl td[data-label="Score"]{display:none}
+ .plist .phl td[data-label="Score"]:not(.zero){display:block;grid-column:2;grid-row:2;justify-self:end;font-variant-numeric:tabular-nums}
+}
+
+/* The menu on a student's name: one line each for the Quran average (Quran tab only) and the Memo target, then Warning. */
+.qml.qmrow{align-items:center;margin:0;padding:10px 0;border-bottom:1px solid var(--line)}
+.qml.qmrow+.qml:not(.qmrow){margin-top:10px}
+.qml .qmsep{display:inline-block;width:12px}
+
+/* Progress, Quran scores: a row per student with a bar out of 5 in the score colours. */
+#vD[data-v="qs"] #posCap{display:none}
+.qssum{margin:0 0 12px}.qssum b{color:var(--ink)}
+.qsl{list-style:none;margin:0;padding:0}
+.qsl li{display:grid;grid-template-columns:minmax(120px,220px) minmax(0,1fr) 3.4em minmax(0,170px);align-items:center;gap:16px;padding:8px 0;border-bottom:1px solid var(--line)}
+.qsl li:last-child{border-bottom:0}
+.qsl .qsn{justify-self:start;font-weight:600;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.qsl .qsbar{height:12px;border-radius:99px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.qsl .qsbar i{display:block;height:100%;border-radius:99px}
+.qsl .qsv{justify-self:center;min-width:3em;padding:3px 0;border-radius:8px;text-align:center;font-variant-numeric:tabular-nums;font-weight:700}
+.qsl .qsv.zero{color:var(--mute);font-weight:500}
+.qsl .qsm{font-size:.8125rem;color:var(--mute);white-space:nowrap}
+@media (max-width:640px){.qsl li{grid-template-columns:minmax(0,1fr) 3.2em;gap:4px 12px}.qsl .qsbar{grid-column:1/-1;grid-row:2}.qsl .qsm{grid-column:1/-1;grid-row:3}}
+.qsl .qsn{text-decoration-line:none}.qsl .qsn:hover,.qsl .qsn:focus-visible{text-decoration-line:underline}

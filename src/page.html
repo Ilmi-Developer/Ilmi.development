@@ -101,7 +101,7 @@ ST002,Yusuf Ali,Male,Year 4,Yr4-B-QM-Sr Zainab,Yr4-B-AI-Br Idris</div>
  <div class="pane" data-pane="his" hidden><div class="sheetwrap" id="sheet" tabindex="0" aria-label="Memo sheet, scrollable"></div></div></section>
 
 <section id="vD" class="ws hide" role="tabpanel" aria-labelledby="tD">
- <div class="toolbar"><div class="seg" id="dV" role="group" aria-label="Show"><button type="button" data-v="lv" aria-pressed="true">Levels</button><button type="button" data-v="hi" aria-pressed="false">Pass history</button></div><p class="cap" id="posCap"></p></div>
+ <div class="toolbar"><div class="seg" id="dV" role="group" aria-label="Show"><button type="button" data-v="lv" aria-pressed="true">Levels</button><button type="button" data-v="qs" aria-pressed="false">Quran scores</button><button type="button" data-v="hi" aria-pressed="false">Pass history</button><button type="button" data-v="pl" aria-pressed="false">Pass list</button></div><p class="cap" id="posCap"></p></div>
  <div class="pane" data-pane="lv"><div class="g12 eq">
   <div class="grp s8"><h2>Position in the book</h2><ol class="lanes" id="lanes"></ol></div>
   <div class="grp s4 distg"><h2>Students by level</h2><div id="dist"></div></div>
@@ -113,6 +113,11 @@ ST002,Yusuf Ali,Male,Year 4,Yr4-B-QM-Sr Zainab,Yr4-B-AI-Br Idris</div>
     <div class="pf"><label>Student<select id="pS"></select></label><label>Date<input type="date" id="pD"></label><label>Target passed<select id="pT"></select></label><button class="btn p" id="pA" type="button">Add past pass</button></div></details>
    <div class="hist" id="hist"></div></div>
  </div></div>
+ <div class="pane" data-pane="qs" hidden><div class="grp" id="qsMod"><div class="mod-h"><h2>Quran scores</h2><div class="seg" id="qsP" role="group" aria-label="Period shown"><button type="button" data-p="m" aria-pressed="true">This month</button><button type="button" data-p="lm" aria-pressed="false">Last month</button><button type="button" data-p="a" aria-pressed="false">All</button></div></div>
+  <p class="cap qssum" id="qsC"></p><div id="qsL"></div></div></div>
+ <div class="pane" data-pane="pl" hidden><div class="grp" id="plMod"><div class="mod-h"><h2>Pass list</h2><div class="seg" id="lP" role="group" aria-label="Period shown"><button type="button" data-p="w" aria-pressed="false">This week</button><button type="button" data-p="m" aria-pressed="true">This month</button><button type="button" data-p="lm" aria-pressed="false">Last month</button><button type="button" data-p="a" aria-pressed="false">All</button></div></div>
+  <div class="phbar"><label class="phs">Student<select id="lS"></select></label><div class="seg" id="lK" role="group" aria-label="Shown"><button type="button" data-k="p" aria-pressed="true">Passes</button><button type="button" data-k="f" aria-pressed="false">With fails</button></div><p class="cap" id="lC" aria-live="polite"></p></div>
+  <div class="plist" id="plist"></div></div></div>
 </section>
 
 
@@ -769,10 +774,67 @@ $("pA").onclick=function(){var s=S[+$("pS").value],v=$("pD").value,t=+$("pT").va
  s.log=a.map(function(x){return x[0]});s.lt=a.map(function(x){return x[1]});s.lx=a.map(function(x){return x[2]});s.passes++;if(s.target<=t)s.target=Math.min(t+1,NB);
  s.hit=s.log[s.log.length-1];save();render();toast(fn(s)+" passed "+bl(t)+" on "+ds(ts))};
 $("hist").addEventListener("click",function(e){var p=e.target.closest("[data-hp]");if(p){setSeg("hP",p.dataset.hp);return}
- var b=e.target.closest("[data-hi]");if(!b)return;var i=+b.dataset.hi,s=S[i],k=+b.dataset.hk,c=CID,f=b.dataset.hf,t=f?s&&s.fl[k]:s&&s.log[k];if(!s)return;
+ histRemove(e.target.closest("[data-hi]"))});
+/* Remove a pass or fail from Pass history or the Pass list, after asking. */
+function histRemove(b){if(!b)return;var i=+b.dataset.hi,s=S[i],k=+b.dataset.hk,c=CID,f=b.dataset.hf,t=f?s&&s.fl[k]:s&&s.log[k];if(!s)return;
  ask("Remove "+(f?"the fail":"the pass for "+pl(s,k))+" from "+s.name+" on "+ds(t)+"?",f?"Remove fail":"Remove pass",function(){if(!same(c,i,s)||(f?s.fl[k]:s.log[k])!==t)return;
   if(f){s.fl.splice(k,1);save();render();toast("Fail removed for "+fn(s));return}
-  s.log.splice(k,1);s.lt.splice(k,1);s.lx.splice(k,1);s.passes=Math.max(0,s.passes-1);s.hit=s.log.length?s.log[s.log.length-1]:null;save();render();toast("Pass removed for "+fn(s))},null,1)});
+  s.log.splice(k,1);s.lt.splice(k,1);s.lx.splice(k,1);s.passes=Math.max(0,s.passes-1);s.hit=s.log.length?s.log[s.log.length-1]:null;save();render();toast("Pass removed for "+fn(s))},null,1)}
+/* The Pass list (Progress): every Memo pass in the class on a page of its own, newest first, for a teacher to scan.
+   It filters by period (LP), by student (LS, the student's name, so it survives a re-sort of the class) and can take
+   in fails (LK). The Student, Date and Target headings sort (LO, with LD the direction). The score comes from the
+   Memo test the pass was recorded with; a past pass added by hand has none. It only shows passes: removing one is
+   done on Pass history. */
+var LP="m",LK="p",LS="",LO="t",LD=-1,
+ LSRT='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
+function lFrom(){var n=new Date();if(LP==="w")return [wk0(Date.now()),Infinity];if(LP==="m")return [ms0(),Infinity];
+ if(LP==="lm")return [new Date(n.getFullYear(),n.getMonth()-1,1).getTime(),ms0()];return [-Infinity,Infinity]}
+function lDay(t){var d=new Date(t),o={weekday:"short",day:"numeric",month:"short"};if(d.getFullYear()!==new Date().getFullYear())o.year="numeric";return d.toLocaleDateString("en-GB",o)}
+function lScore(s,k){var d=dk(s.log[k]),x=s.lx[k],T=s.tests||[];
+ for(var j=T.length-1;j>=0;j--){var t=T[j];if(t.k==="m"&&t.ok&&t.d===d&&(x?t.x===x:!t.x&&t.n===s.lt[k]))return t.sc}return null}
+function lLevel(n){return n>BL?mGrp(n).name:"Level "+(lv(n)+1)}
+function plist(){if(LS&&!S.some(function(s){return s.name===LS}))LS="";
+ var N=S.map(function(s){return s.name}).sort(function(a,b){return a.localeCompare(b,undefined,{sensitivity:"base"})});
+ $("lS").innerHTML='<option value="">All students</option>'+N.map(function(n){return '<option'+(n===LS?' selected':'')+'>'+esc(n)+'</option>'}).join("");
+ var all=events(),r=lFrom(),E=all.filter(function(e){return e.t>=r[0]&&e.t<r[1]&&(LK==="f"||!e.f)&&(!LS||S[e.i].name===LS)});
+ function az(a,b){return S[a.i].name.localeCompare(S[b.i].name,undefined,{sensitivity:"base"})}
+ E.sort(function(a,b){return (LO==="n"?az(a,b):LO==="l"?(a.f?0:a.l)-(b.f?0:b.l):0)*LD||(b.t-a.t)*(LO==="t"?-LD:1)||az(a,b)});
+ var np=E.filter(function(e){return !e.f}).length,nf=E.length-np,who={};E.forEach(function(e){if(!e.f)who[e.i]=1});
+ $("lC").textContent=E.length?plural(np,"pass","passes")+(LS?"":" by "+plural(Object.keys(who).length,"student"))+(nf?", "+plural(nf,"fail"):""):"";
+ var per={w:"this week",m:"this month",lm:"last month",a:""}[LP];
+ if(!E.length){$("plist").innerHTML='<div class="empty"><b>'+(all.length?'Nothing recorded '+(per||'for '+esc(LS)):'No passes or fails recorded yet')+'</b>'
+  +(all.length&&LP!=="a"?'<button type="button" class="btn sm quiet" data-lp="a">Show all</button>':all.length?'':'They appear here as soon as you add one.')+'</div>';return}
+ function th(k,lab){var on=LO===k;return '<th scope="col"'+(on?' aria-sort="'+(LD>0?'ascending':'descending')+'"':'')+'><button type="button" class="srt'+(on?' on'+(LD>0?'':' dn'):'')+'" data-lo="'+k+'">'+lab+LSRT+'</button></th>'}
+ $("plist").innerHTML='<div class="tablewrap"><table class="tbl stackable dir phl"><thead><tr>'+th("n","Student")+th("t","Date")+th("l","Target passed")+'<th scope="col">Level</th><th scope="col" class="num">Score</th></tr></thead><tbody>'
+  +E.map(function(e){var s=S[e.i],sc=e.f?null:lScore(s,e.k);
+   return '<tr'+(e.f?' class="phf"':'')+'><td class="lead"><button type="button" class="lk" data-ls="'+esc(s.name)+'" title="Show only '+esc(s.name)+'">'+esc(s.name)+'</button></td>'
+    +'<td data-label="Date" class="c-l">'+lDay(e.t)+'</td>'
+    +'<td data-label="Target passed">'+(e.f?'<span class="fail">Not passed</span>':chip(lc(e.l),esc(e.x)))+'</td>'
+    +'<td data-label="Level">'+(e.f?'<span class="zero">–</span>':esc(lLevel(e.l)))+'</td>'
+    +'<td data-label="Score" class="num'+(sc==null?' zero':'')+'">'+(sc==null?'–':sc+'/5')+'</td></tr>'}).join("")
+  +'</tbody></table></div>'}
+/* Quran scores (Progress): each student's average lesson score for a period, highest first, as a bar out of 5 in the
+   score colours, with how many scores and absences it comes from. Absences are left out of the average. */
+var QSP="m";
+function qsRange(){var n=new Date(),m=dk(ms0()).slice(0,7),l=dk(new Date(n.getFullYear(),n.getMonth()-1,1).getTime()).slice(0,7);
+ return QSP==="m"?function(d){return d.slice(0,7)===m}:QSP==="lm"?function(d){return d.slice(0,7)===l}:function(){return true}}
+function qscores(){var inP=qsRange(),per={m:"this month",lm:"last month",a:""}[QSP],all=[];
+ var R=S.map(function(s,i){var D=Object.keys(s.q).filter(inP),v=D.map(function(d){return s.q[d]}),m=marks(v);m.forEach(function(x){all.push(x)});
+  return {s:s,i:i,a:m.length?m.reduce(function(a,b){return a+b},0)/m.length:-1,n:m.length,ab:v.length-m.length}});
+ R.sort(function(a,b){return b.a-a.a||a.s.name.localeCompare(b.s.name)});
+ $("qsC").innerHTML=all.length?'Class average <b>'+avg(all)+'</b> out of 5 · '+plural(all.length,"score")+(per?' '+per:''):'';
+ if(!all.length){$("qsL").innerHTML='<div class="empty"><b>No Quran scores '+(per||'yet')+'</b>'+(QSP!=="a"?'<button type="button" class="btn sm quiet" data-qsp="a">Show all</button>':'Scores appear here once they are recorded on the Quran tab.')+'</div>';return}
+ $("qsL").innerHTML='<ol class="qsl">'+R.map(function(r){var has=r.a>=0,c=has?qcol(Math.round(r.a)):"",v=has?r.a.toFixed(1):"–";
+  return '<li><button type="button" class="lk qsn" data-qsi="'+r.i+'">'+esc(r.s.name)+'</button>'
+   +'<span class="qsbar" aria-hidden="true">'+(has?'<i style="width:'+(r.a/5*100)+'%;background:'+c+'"></i>':'')+'</span>'
+   +'<b class="qsv'+(has?'':' zero')+'"'+(has?' style="background:'+c+';color:'+onC(c)+'"':'')+'>'+v+'</b>'
+   +'<span class="qsm">'+(r.n?plural(r.n,"score"):'No scores')+(r.ab?' · '+plural(r.ab,"absence","absences"):'')+'</span></li>'}).join("")+'</ol>'}
+$("qsL").addEventListener("click",function(e){var p=e.target.closest("[data-qsp]");if(p){setSeg("qsP",p.dataset.qsp);return}
+ var b=e.target.closest("[data-qsi]");if(b)student(+b.dataset.qsi)});
+$("lS").addEventListener("change",function(){LS=this.value;plist()});
+$("plist").addEventListener("click",function(e){var p=e.target.closest("[data-lp]");if(p){setSeg("lP",p.dataset.lp);return}
+ var o=e.target.closest("[data-lo]");if(o){var k=o.dataset.lo;if(LO===k)LD=-LD;else{LO=k;LD=k==="t"?-1:1}plist();var f=$("plist").querySelector('[data-lo="'+k+'"]');if(f)f.focus();return}
+ var w=e.target.closest("[data-ls]");if(w){LS=LS===w.dataset.ls?"":w.dataset.ls;plist();$("lS").focus()}});
 
 /* ---------- Class: Memo and Quran sheets ---------- */
 var TP="r",QP="r";
@@ -895,6 +957,8 @@ function qGeo(W,f,n){if(W<600){var bw=Math.round(Math.min(84,Math.max(64,W*.2)))
  var side=W<540?1:W<860?2:3,nameW=Math.round(Math.min(230,Math.max(side===1?96:130,W*.19))),houseW=Math.round(Math.min(150,Math.max(side===1?72:96,W*.12))),
   w=(W-nameW-houseW)/(2*side+1),lo=Math.min(f,Math.max(side,2*side-(n-1-f))),hi=Math.min(n-1-f,2*side-lo);
  return {lo:lo,hi:hi,w:w,nameW:nameW,houseW:houseW,x:function(k){return k<=0?(k+lo)*w+(k===0?nameW:0):lo*w+nameW+w+houseW+(k-1)*w}}}
+/* A student's average Quran score in a month ("2026-11"), absences left out: "3.8", or "" with no scores. */
+function qMonthAvg(s,m){return avg(marks(Object.keys(s.q).filter(function(d){return d.slice(0,7)===m}).map(function(d){return s.q[d]})))}
 function qOp(k,G){if(k<-G.lo||k>G.hi)return 0;var a=Math.abs(k);return a===0?1:1-a*(.24/Math.max(G.lo,G.hi,1))}
 /* A level test's score on the Quran sheet glows. Hovering it (a mouse) shows a small label with the focus areas the
    tester picked and whether they left a note; clicking or tapping it opens a tile over the blurred page with the
@@ -1158,16 +1222,29 @@ $("drwB").addEventListener("click",function(e){var b=e.target.closest("[data-sta
 /* The menu on a student's name: warnings and house points, so teachers can give both from the Quran tab. */
 var QMN=-1;
 function qMenuClose(back){var m=document.querySelector(".qboard .qmenu:not(.mo-ghost)");if(m)fxOut(m,"pop",function(){m.remove()});var b=QB().querySelector('.qnb[data-ni="'+QMN+'"]');if(b){b.setAttribute("aria-expanded","false");if(back)b.focus()}QMN=-1}
+/* The Quran average in a student's menu on the Quran tab: for the month of the day shown, and over everything
+   recorded. Absences are left out. */
+function qMenuAvg(s){var m=QF.slice(0,7),mn=qDate(QF).toLocaleDateString("en-GB",{month:"short"});
+ function v(x){return '<b class="qmtg"'+(x===""?'':' style="--lc:'+qcol(Math.round(+x))+'"')+'>'+(x===""?'–':x)+'</b>'}
+ return '<p class="qml qmrow">Quran average<span>'+esc(mn)+v(qMonthAvg(s,m))+'<i class="qmsep"></i>Overall'+v(qavg(s))+'</span></p>'}
+/* The part of the window nothing covers: below a sticky page title and above the dock. [top, bottom] in px. */
+function qVis(){var t=0,b=window.innerHeight;Array.prototype.forEach.call(document.querySelectorAll("#band,.idock,#dock"),function(e){var c=getComputedStyle(e),r=e.getBoundingClientRect();
+  if(!r.height||(c.position!=="sticky"&&c.position!=="fixed"))return;if(r.top<b/2)t=Math.max(t,r.bottom);else b=Math.min(b,r.top)});return [t,b]}
 function qMenu(i,keep){var B=QB(),s=S[i],b=B.querySelector('.qnb[data-ni="'+i+'"]');if(!s||!b){qMenuClose();return}
  var act=document.activeElement,af=keep&&act&&act.closest&&act.closest(".qmenu")?act.dataset.mk:null,old=B.querySelector(".qmenu:not(.mo-ghost)");if(old)old.remove();
  if(!keep&&QMN>=0&&QMN!==i)qMenuClose();QMN=i;b.setAttribute("aria-expanded","true");var w=s.warn||0;
  var m=document.createElement("div");m.className="qmenu";m.setAttribute("role","dialog");m.setAttribute("aria-label",s.name);
  m.innerHTML='<div class="qmh"><b>'+esc(s.name)+'</b><div class="qmm" role="group" aria-label="Merits for '+esc(s.name)+'"><span class="qmml">Merits</span><b>'+s.merits+'</b><button type="button" class="tk minus" data-mk="m-" aria-label="Take back a merit from '+esc(s.name)+'">−</button><button type="button" class="tk add m" data-mk="m+" aria-label="Give '+esc(s.name)+' a merit">+</button></div></div>'
-  +'<p class="qml">Warning<span>Current target <b class="qmtg"'+(nod(s)?'':' style="--lc:'+lc(s.target)+'"')+'>'+esc(ct(s))+'</b></span></p><div class="qmw" role="group" aria-label="Warning for '+esc(s.name)+'">'+[1,2,3].map(function(l){return '<button type="button" class="wb'+l+'" data-mk="w'+l+'" aria-pressed="'+(w===l)+'">'+WL[l]+'</button>'}).join("")+'</div>'
+  +(QK==="m"?'':qMenuAvg(s))
+  +'<p class="qml qmrow">Memo target<span><b class="qmtg"'+(nod(s)?'':' style="--lc:'+lc(s.target)+'"')+'>'+esc(ct(s))+'</b></span></p>'
+  +'<p class="qml">Warning</p><div class="qmw" role="group" aria-label="Warning for '+esc(s.name)+'">'+[1,2,3].map(function(l){return '<button type="button" class="wb'+l+'" data-mk="w'+l+'" aria-pressed="'+(w===l)+'">'+WL[l]+'</button>'}).join("")+'</div>'
   +'<button type="button" class="qmst" data-mk="st"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-5M12 16V6M17 16v-8"/></svg>Statistics<span class="sr-only"> for '+esc(s.name)+'</span></button>';
  B.appendChild(m);var r=b.getBoundingClientRect(),br=B.getBoundingClientRect(),top=r.bottom-br.top+6;
- if(r.bottom+m.offsetHeight+12>window.innerHeight&&r.top-m.offsetHeight-6>0)top=r.top-br.top-m.offsetHeight-6;
- m.style.top=top+"px";m.style.left=Math.max(0,Math.min(r.left-br.left,B.clientWidth-m.offsetWidth))+"px";
+ /* Below the name if it fits in the part of the screen nothing covers (under the sticky page title and above the
+    dock), otherwise above it; with room for neither, below it with the page scrolled just enough to show it all. */
+ var v=qVis(),h=m.offsetHeight,down=v[1]-r.bottom-8,up=r.top-v[0]-6,lift=0;
+ if(down<h&&up>=h)top=r.top-br.top-h-6;else if(down<h)lift=h-down;
+ m.style.top=top+"px";m.style.left=Math.max(0,Math.min(r.left-br.left,B.clientWidth-m.offsetWidth))+"px";if(lift)window.scrollBy({top:lift,behavior:QM.matches?"auto":"smooth"});
  var f=af&&m.querySelector('[data-mk="'+af+'"]')||(!keep&&m.querySelector("button"));if(f)f.focus()}
 /* Each warning given is also kept with its date (s.wl, {t: when, v: which}), so a term report can add up the term's
    warnings. Taking a warning back the same day takes its entry back too, as a mistake; later it stays, as given. */
@@ -1445,7 +1522,7 @@ function render(){
  var d=new Date(),ms=new Date(d.getFullYear(),d.getMonth(),1).getTime();S.forEach(function(s){s.mp=s.log.filter(function(t){return t>=ms}).length});
  classBand();
  quran();sheet();memo();
- lanes();$("dist").innerHTML=distHtml(S);$("wk").innerHTML=weekChart(allLogs(S));past();
+ lanes();$("dist").innerHTML=distHtml(S);$("wk").innerHTML=weekChart(allLogs(S));past();plist();qscores();
  if(CUR==="G")repDraw();
  }
 
@@ -1782,9 +1859,9 @@ function trSwap(w){w.classList.remove("swap");void w.offsetWidth;w.classList.add
 function swapIn(box){if(!box||!box.animate||QM.matches)return;Array.prototype.forEach.call(box.children,function(c,i){if(i>24)return;
  c.animate([{opacity:0,transform:"translateY(6px)"},{opacity:1,transform:"none"}],{duration:260,delay:Math.min(i,10)*28,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"})})}
 function setSeg(id,v){var g=$(id);Array.prototype.forEach.call(g.querySelectorAll("button"),function(b){var k=b.dataset.p||b.dataset.k||b.dataset.t;b.setAttribute("aria-pressed",k===v)});
- if(id==="hP")HP=v;if(id==="tP")TP=v;if(id==="qP")QP=v;if(id==="rP"){RP=v;master();swapIn($("mst").querySelector(".rk4"));return}
+ if(id==="hP")HP=v;if(id==="lP")LP=v;if(id==="qsP")QSP=v;if(id==="lK")LK=v;if(id==="tP")TP=v;if(id==="qP")QP=v;if(id==="rP"){RP=v;master();swapIn($("mst").querySelector(".rk4"));return}
  if(CID)render()}
-["hP","tP","qP"].forEach(function(id){$(id).addEventListener("click",function(e){var b=e.target.closest("button");if(b)setSeg(id,b.dataset.p||b.dataset.k||b.dataset.t)})});
+["hP","lP","lK","qsP","tP","qP"].forEach(function(id){$(id).addEventListener("click",function(e){var b=e.target.closest("button");if(b)setSeg(id,b.dataset.p||b.dataset.k||b.dataset.t)})});
 /* Views inside a class tab (Quran, Memo, Progress): one pane at a time, kept while moving between classes. */
 var VW={Q:"rec",D:"lv",T:"day"};
 function view(k,v){VW[k]=v;var sec=$("v"+k);sec.setAttribute("data-v",v);Array.prototype.forEach.call(sec.querySelectorAll(".pane"),function(p){p.hidden=p.dataset.pane!==v});
