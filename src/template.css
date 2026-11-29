@@ -2128,6 +2128,9 @@ html[data-mode="dark"] .repb.has{color:#1c2230}
 .plist .phl td.lead .lk{font-weight:600}
 .plist .phl .fail{color:var(--bad-ink);font-weight:500}
 .plist .phl tr.phf td.lead .lk{font-weight:500}
+.plist .phl td.act{width:1%;white-space:nowrap;text-align:right;padding:2px 8px}
+.plist .phl .phx{width:32px;height:32px;color:var(--mute)}
+.plist .phl .phx:hover,.plist .phl .phx:focus-visible{color:var(--bad-ink)}
 @media (max-width:640px){
  .phbar .cap{margin-left:0;flex-basis:100%}
  .plist .phl tr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;row-gap:2px;padding:8px 12px}
@@ -2136,6 +2139,8 @@ html[data-mode="dark"] .repb.has{color:#1c2230}
  .plist .phl td.lead{grid-column:1;grid-row:1;font-size:.9375rem}
  .plist .phl td[data-label="Target passed"]{grid-column:2;grid-row:1;justify-self:end}
  .plist .phl td[data-label="Date"]{grid-column:1;grid-row:2}
+ .plist .phl.ed tr{grid-template-columns:minmax(0,1fr) auto auto;padding:8px 4px 8px 12px}
+ .plist .phl td.act{grid-column:3;grid-row:1/3;padding:0}
  .plist .phl td[data-label="Level"],.plist .phl td[data-label="Score"]{display:none}
  .plist .phl td[data-label="Score"]:not(.zero){display:block;grid-column:2;grid-row:2;justify-self:end;font-variant-numeric:tabular-nums}
 }
