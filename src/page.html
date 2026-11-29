@@ -1832,7 +1832,7 @@ if(HEAD)HPOFF=1;
 /* Only admins add and remove students, on the Students page; teachers and HeadTeachers can't (the server refuses it too). */
 function addBtn(){return STAFF?'<span>An admin adds students to your class.</span>':'<button type="button" class="btn sm" data-open="U">Add students on the Students page</button>'}
 $("qAdd").hidden=true;$("addRow").hidden=true
-var TABS=["Q","T","D","G","S"],CUR="Q";
+var TABS=TEACHER?["Q","T","D","G"]:["Q","T","D","G","S"],CUR="Q";
 /* The selected tab is drawn by one marker (.tabi) that slides to the tab chosen, and the new page slides in from
    the side the tab is on. Reduced motion turns both off (tokens.css). */
 function tabMark(list){var on=list.querySelector('[aria-selected="true"]'),m=list.querySelector(".tabi");if(!on||!on.offsetWidth)return;
@@ -1878,7 +1878,8 @@ function navL(){
 /* The phone dock (tokens.css): a teacher always has Home and their class pages; an admin has Home, Classes and
    Record, and the class pages while a class is open, with Classes first to get back. Class pages tapped from
    elsewhere open the class used last. Everything else is under More, the full menu. */
-/* Phones hide the class tab row (template.css), so Progress is in More with Class settings. */
+/* Phones hide the class tab row (template.css), so Progress is in More with Class settings. Both stay in More
+   on every page, opening the class used last when no class is open; Class settings is for admins only. */
 var WIDE=window.matchMedia("(min-width:960px)");
 var LASTC=null,DKC={dQ:"Q",dT:"T"};try{LASTC=localStorage.getItem("mysafar.lastClass")}catch(e){}
 function lastC(){return LASTC&&ST[LASTC]?LASTC:CIDS[0]}
@@ -1886,7 +1887,7 @@ function dockSet(){var inC=PAGE==="C",cls=TEACHER||inC;
  $("dH").hidden=!TEACHER&&inC;$("dL").hidden=TEACHER;$("dR").hidden=TEACHER||inC;
  cur($("dH"),PAGE==="M");cur($("dL"),PAGE==="L");cur($("dR"),PAGE==="R");
  Object.keys(DKC).forEach(function(id){$(id).hidden=!cls;cur($(id),inC&&CUR===DKC[id])});
- var ph=!WIDE.matches;$("nCD").hidden=!inC||!ph;cur($("nCD"),inC&&CUR==="D");$("nS").hidden=!inC;cur($("nS"),inC&&CUR==="S");$("dock").querySelector(".dk-more").classList.toggle("on",inC&&CUR==="S")}
+ var ph=!WIDE.matches;$("nCD").hidden=!ph||!lastC();cur($("nCD"),inC&&CUR==="D");$("nS").hidden=TEACHER||!lastC();cur($("nS"),inC&&CUR==="S");$("dock").querySelector(".dk-more").classList.toggle("on",inC&&CUR==="S")}
 function cur(b,on){if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")}
 /* The overviews open with a greeting, as Journey2Jannah does, then say which overview this is. */
 function hello(){var on=PAGE==="M"||PAGE==="R",el=$("hello");el.hidden=!on;$("band").classList.toggle("greet",on);if(!on)return;
@@ -2528,9 +2529,10 @@ $("nM").onclick=nav("M");$("nL").onclick=nav("L");$("nU").onclick=nav("U");$("nR
 $("swc").onclick=switcher;$("nB").onclick=presenter;$("nA").onclick=nav("A");
 $("dH").onclick=nav("M");$("dL").onclick=nav("L");$("dR").onclick=nav("R");
 Object.keys(DKC).forEach(function(id){$(id).onclick=function(){var k=DKC[id];if(PAGE==="C"){if(k===CUR)return;turn(function(){tab(k);window.scrollTo(0,0)});return}turn(function(){var c=lastC();if(c)go(c,k);else go("L")})}});
-[["nCD","D"]].forEach(function(x){$(x[0]).onclick=function(){if(PAGE!=="C")return;tab(x[1]);$("navt").checked=false;window.scrollTo(0,0)}});
+function clsTab(k){return function(){$("navt").checked=false;if(PAGE==="C"){tab(k);window.scrollTo(0,0);return}turn(function(){var c=lastC();if(c)go(c,k);else go("L")})}}
+$("nCD").onclick=clsTab("D");
 if(WIDE.addEventListener)WIDE.addEventListener("change",dockSet);
-$("nS").onclick=function(){if(PAGE!=="C")return;tab("S");$("navt").checked=false;window.scrollTo(0,0)};
+if(TEACHER){$("nS").hidden=true;$("tS").hidden=true}else $("nS").onclick=clsTab("S");
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&$("navt").checked){$("navt").checked=false;$("navt").focus()}});
 /* The dock steps aside while a text field has the keyboard open on a touch screen. */
 (function(){var touch=window.matchMedia&&matchMedia("(pointer:coarse)").matches,root=document.documentElement;if(!touch)return;
