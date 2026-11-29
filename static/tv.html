@@ -12,7 +12,7 @@
 /* Student-facing display, in Ilmi's olive and cream. Every slide is a still from an Islamic place or story (the Kaaba in the Prophet's time,
    Masjid an-Nabawi, Al-Aqsa, Cave Hira, Cave Thawr, the Ark, the parting of the sea, the split moon) that keeps moving
    while it is on: washing and trees in the wind, water, light. On the Presenter the class's students ride through by name. Slides change every
-   8 seconds on a TV (5 on a class's Presenter), with a crossfade and a slow push in, so the screen never cuts. Everything is sized in vh for a 16:9 TV. */
+   8 seconds on a TV (10 on a class's Presenter), with a crossfade and a slow push in, so the screen never cuts. Everything is sized in vh for a 16:9 TV. */
 :root{--navy:#3b4524;--ink:#22231b;--mute:#5d5b48;--gold:#f5c542;--gold2:#d99a00;--silver:#dfe6ee;--silver2:#9fb0c2;--bronze:#efaa72;--bronze2:#b86a2e;
  --makkah:#e9a400;--aqsa:#2a9fe6;--madinah:#1fae72;color-scheme:dark}
 *{box-sizing:border-box}
@@ -296,8 +296,9 @@ var path=location.pathname.replace(/\/+$/,""),LIVE=/^\/present\/([\w.-]+)$/.exec
  VIEW="",URL=path==="/tv"?"/api/tv":path+"/data";
 if(LIVE)try{VIEW=sessionStorage.getItem(LK)||""}catch(e){}
 var CLASSY=PRESENT; // the class's own slides, with its students riding through
-var SLIDE_MS=CLASSY?5000:8000,DATA_MS=60000; // each slide is on for 8 seconds on TV screens, 5 on a class's Presenter
-var MAXPAGES=Math.max(1,Math.floor(SLIDE_MS/5000)); // each page of a list is on for at least five seconds
+var SLIDE_MS=CLASSY?10000:8000,DATA_MS=60000; // each slide is on for 8 seconds on TV screens, 10 on a class's Presenter
+var MAXPAGES=CLASSY?1:Math.max(1,Math.floor(SLIDE_MS/5000)); // each page of a list is on for at least five seconds; a
+// Presenter's lists stay on one page, shrinking to fit
 /* The brand pill shows the site title the server put there (tv.page), or Ilmi; Presenter puts the class above it. */
 var SITE=$("brand").textContent;
 /* Test hooks for previews: ?slide=<id> keeps one slide on, ?focus=qaidah or memo plays only those. */
@@ -774,7 +775,7 @@ function build(s){s.w=typeof s.world==="string"?s.world:s.world[(s.turn=(s.turn|
  el.innerHTML='<div class="scene">'+w.html()+'</div><div class="carriers"></div><div class="content"><div class="title"><h2>'+esc(s.title)+'<span class="pg"></span></h2>'+(s.stage?'<span class="stage">'+esc(typeof s.stage==="function"?s.stage():s.stage)+'</span>':'')+'<p>'+esc(s.sub())+'</p></div>'+body+'</div>';
  return el}
 /* A list takes turns a page at a time so everyone is seen within the slide's time:
-   up to six pages, each at least five seconds (so one page on the Presenter's 5-second slides), as many names on a page as that needs.
+   up to six pages, each at least five seconds (the Presenter keeps a list on one page), as many names on a page as that needs.
    Stars of the week are all on one page (one per class), as big as fits. A slide with per (the top memoriser in each
    class) shows that many cards on a page instead, and stays on for a full slide's time per page, so 18 classes are two
    pages of 9 over 16 seconds. */
