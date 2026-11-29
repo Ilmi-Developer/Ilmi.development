@@ -125,7 +125,7 @@
   for (var i = 0; i < kids.length; i++) {
     var k = kids[i];
     if (k.classList.contains("navi")) continue;
-    // The class's Settings (shown while a class is open) goes with the class pages.
+    // The class's Progress, Reports and Settings (shown while a class is open) go with the class pages.
     if (k.classList.contains("dkx")) { classKeys.push(k); continue; }
     if (k.id === "adminNav") {
       if (k.querySelector(".navh")) admin = adminFolder([k]);
@@ -152,7 +152,7 @@
       if (k.id === "nL" || k.getAttribute("href") === "/#classes" || (k.id === "nM" && !document.getElementById("nL"))) {
         classKeys.forEach(function (d) {
           d.classList.add("nav");
-          main.push(slot(d, d.classList.contains("dkx") ? "Class settings" : textOf(d.querySelector("span:last-child") || d)));
+          main.push(slot(d, d.classList.contains("dkx") ? textOf(d) : textOf(d.querySelector("span:last-child") || d)));
         });
         classKeys = [];
       }

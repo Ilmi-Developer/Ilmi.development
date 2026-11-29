@@ -2834,6 +2834,9 @@ html[data-mode="dark"] .repb.has{color:#1c2230}
 .plist .phl td.lead .lk{font-weight:600}
 .plist .phl .fail{color:var(--bad-ink);font-weight:500}
 .plist .phl tr.phf td.lead .lk{font-weight:500}
+.plist .phl td.act{width:1%;white-space:nowrap;text-align:right;padding:2px 8px}
+.plist .phl .phx{width:32px;height:32px;color:var(--mute)}
+.plist .phl .phx:hover,.plist .phl .phx:focus-visible{color:var(--bad-ink)}
 @media (max-width:640px){
  .phbar .cap{margin-left:0;flex-basis:100%}
  .plist .phl tr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;row-gap:2px;padding:8px 12px}
@@ -2842,6 +2845,8 @@ html[data-mode="dark"] .repb.has{color:#1c2230}
  .plist .phl td.lead{grid-column:1;grid-row:1;font-size:.9375rem}
  .plist .phl td[data-label="Target passed"]{grid-column:2;grid-row:1;justify-self:end}
  .plist .phl td[data-label="Date"]{grid-column:1;grid-row:2}
+ .plist .phl.ed tr{grid-template-columns:minmax(0,1fr) auto auto;padding:8px 4px 8px 12px}
+ .plist .phl td.act{grid-column:3;grid-row:1/3;padding:0}
  .plist .phl td[data-label="Level"],.plist .phl td[data-label="Score"]{display:none}
  .plist .phl td[data-label="Score"]:not(.zero){display:block;grid-column:2;grid-row:2;justify-self:end;font-variant-numeric:tabular-nums}
 }
@@ -2874,6 +2879,8 @@ html[data-mode="dark"] .repb.has{color:#1c2230}
  <input type="checkbox" id="navt" class="navt" aria-label="Show the menu">
  <div class="navw">
  <nav class="navs" aria-label="Main" id="nav">
+  <button class="nav dkx" id="nCD" type="button" hidden><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-4M12 16V8M17 16V5"/></svg>Class progress</button>
+  <button class="nav dkx" id="nCG" type="button" hidden><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h6"/></svg>Class reports</button>
   <button class="nav dkx" id="nS" type="button" hidden><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Class settings</button>
   <button class="nav" id="nM" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>Overview</button>
   <button class="nav" id="nR" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>Record</button>
@@ -2962,22 +2969,17 @@ ST002,Yusuf Ali,Male,Year 4,Yr4-B-QM-Sr Zainab,Yr4-B-AI-Br Idris</div>
  <div class="pane" data-pane="his" hidden><div class="sheetwrap" id="sheet" tabindex="0" aria-label="Memo sheet, scrollable"></div></div></section>
 
 <section id="vD" class="ws hide" role="tabpanel" aria-labelledby="tD">
- <div class="toolbar"><div class="seg" id="dV" role="group" aria-label="Show"><button type="button" data-v="lv" aria-pressed="true">Levels</button><button type="button" data-v="qs" aria-pressed="false">Quran scores</button><button type="button" data-v="hi" aria-pressed="false">Pass history</button><button type="button" data-v="pl" aria-pressed="false">Pass list</button></div><p class="cap" id="posCap"></p></div>
+ <div class="toolbar"><div class="seg" id="dV" role="group" aria-label="Show"><button type="button" data-v="lv" aria-pressed="true">Levels</button><button type="button" data-v="qs" aria-pressed="false">Quran scores</button><button type="button" data-v="pl" aria-pressed="false">Pass list</button></div><p class="cap" id="posCap"></p></div>
  <div class="pane" data-pane="lv"><div class="g12 eq">
   <div class="grp s8"><h2>Position in the book</h2><ol class="lanes" id="lanes"></ol></div>
   <div class="grp s4 distg"><h2>Students by level</h2><div id="dist"></div></div>
- </div></div>
- <div class="pane" data-pane="hi" hidden><div class="g12 eq">
-  <div class="grp s4"><h2>Passes per week</h2><p class="cap">Last 8 weeks, Monday to Sunday</p><div id="wk"></div></div>
-  <div class="grp s8" id="histMod"><div class="mod-h"><h2>Pass history</h2><div class="seg" id="hP" role="group" aria-label="Period shown"><button type="button" data-p="m" aria-pressed="true">This month</button><button type="button" data-p="a" aria-pressed="false">All</button></div></div>
-   <details class="pastf" id="pastD"><summary class="btn sm">Add a past pass</summary>
-    <div class="pf"><label>Student<select id="pS"></select></label><label>Date<input type="date" id="pD"></label><label>Target passed<select id="pT"></select></label><button class="btn p" id="pA" type="button">Add past pass</button></div></details>
-   <div class="hist" id="hist"></div></div>
  </div></div>
  <div class="pane" data-pane="qs" hidden><div class="grp" id="qsMod"><div class="mod-h"><h2>Quran scores</h2><div class="seg" id="qsP" role="group" aria-label="Period shown"><button type="button" data-p="m" aria-pressed="true">This month</button><button type="button" data-p="lm" aria-pressed="false">Last month</button><button type="button" data-p="a" aria-pressed="false">All</button></div></div>
   <p class="cap qssum" id="qsC"></p><div id="qsL"></div></div></div>
  <div class="pane" data-pane="pl" hidden><div class="grp" id="plMod"><div class="mod-h"><h2>Pass list</h2><div class="seg" id="lP" role="group" aria-label="Period shown"><button type="button" data-p="w" aria-pressed="false">This week</button><button type="button" data-p="m" aria-pressed="true">This month</button><button type="button" data-p="lm" aria-pressed="false">Last month</button><button type="button" data-p="a" aria-pressed="false">All</button></div></div>
   <div class="phbar"><label class="phs">Student<select id="lS"></select></label><div class="seg" id="lK" role="group" aria-label="Shown"><button type="button" data-k="p" aria-pressed="true">Passes</button><button type="button" data-k="f" aria-pressed="false">With fails</button></div><p class="cap" id="lC" aria-live="polite"></p></div>
+  <details class="pastf" id="pastD"><summary class="btn sm">Add a past pass</summary>
+    <div class="pf"><label>Student<select id="pS"></select></label><label>Date<input type="date" id="pD"></label><label>Target passed<select id="pT"></select></label><button class="btn p" id="pA" type="button">Add past pass</button></div></details>
   <div class="plist" id="plist"></div></div></div>
 </section>
 
@@ -3618,15 +3620,14 @@ function student(i){var s=S[i];if(!s)return;var q=qavg(s),E=events().filter(func
   +'<p>'+(s.warn?wl(s.warn)+' ':'')+(late(s)?'<span class="pill red">'+(s.passes?'No pass in 3+ weeks':'No passes yet')+'</span>':'<span class="pill">Last pass: '+since(s).toLowerCase()+'</span>')+'</p>'
   +'<h3>Details</h3><dl class="ddl">'+details(s)+'</dl>'
   +'<h3>Passes and fails</h3>'+(E.length?'<ul class="feed">'+E.map(function(e){return '<li><span class="d">'+ds(e.t)+'</span><span class="x'+(e.f?' fail':'')+'">'+esc(e.x)+'</span></li>'}).join("")+'</ul>':'<p class="none">Nothing recorded yet.</p>'))}
-var HP="m";
-function past(){var sS=$("pS"),v=sS.value;
+/* Add a past pass (Pass list): fills the form's choices. Only admins add or remove passes here; for teachers and
+   HeadTeachers (STAFF) the Pass list is view only. */
+function past(){$("pastD").hidden=STAFF;if(STAFF)return;var sS=$("pS"),v=sS.value;
  sS.innerHTML=S.map(function(s,i){return '<option value="'+i+'">'+esc(s.name)+'</option>'}).join("");sS.value=v&&S[+v]?v:"0";
  var pT=$("pT");if(!pT.options.length)pT.innerHTML=TOP;
  var pD=$("pD");pD.min=FCD;pD.max=dk(Date.now());if(!pD.value)pD.value=dk(Date.now());
- var all=events(),m=ms0(),E=HP==="m"?all.filter(function(e){return e.t>=m}):all;
- $("hist").innerHTML=E.length?E.map(function(e){return '<div class="hr"><span>'+ds(e.t)+'</span><b>'+esc(S[e.i].name)+'</b><span'+(e.f?' class="fail"':'')+'>'+esc(e.x)+'</span><button class="btn sm" type="button" data-hi="'+e.i+'" data-hk="'+e.k+'"'+(e.f?' data-hf="1"':'')+' aria-label="Remove '+(e.f?'fail':'pass '+esc(e.x))+' for '+esc(S[e.i].name)+' on '+ds(e.t)+'">Remove</button></div>'}).join("")
-  :'<div class="empty"><b>'+(all.length?'Nothing recorded this month':'No passes or fails recorded yet')+'</b>'+(all.length?'<button type="button" class="btn sm quiet" data-hp="a">Show all '+all.length+'</button>':'They appear here as soon as you add one.')+'</div>'}
-$("pA").onclick=function(){var s=S[+$("pS").value],v=$("pD").value,t=+$("pT").value;
+}
+$("pA").onclick=function(){if(STAFF)return;var s=S[+$("pS").value],v=$("pD").value,t=+$("pT").value;
  if(!s){toast("Add a student first",1);return}if(!v){toast("Pick a date first",1);return}
  if(v<FCD){toast("The first class day was "+ds(sd().getTime()),1);return}
  if(v>dk(Date.now())){toast("That date is in the future",1);return}
@@ -3634,9 +3635,7 @@ $("pA").onclick=function(){var s=S[+$("pS").value],v=$("pD").value,t=+$("pT").va
  var a=s.log.map(function(x,k){return [x,s.lt[k],s.lx[k]]});a.push([ts,t,""]);a.sort(function(x,y){return x[0]-y[0]||x[1]-y[1]});
  s.log=a.map(function(x){return x[0]});s.lt=a.map(function(x){return x[1]});s.lx=a.map(function(x){return x[2]});s.passes++;if(s.target<=t)s.target=Math.min(t+1,NB);
  s.hit=s.log[s.log.length-1];save();render();toast(fn(s)+" passed "+bl(t)+" on "+ds(ts))};
-$("hist").addEventListener("click",function(e){var p=e.target.closest("[data-hp]");if(p){setSeg("hP",p.dataset.hp);return}
- histRemove(e.target.closest("[data-hi]"))});
-/* Remove a pass or fail from Pass history or the Pass list, after asking. */
+/* Remove a pass or fail from the Pass list (admins only), after asking. */
 function histRemove(b){if(!b)return;var i=+b.dataset.hi,s=S[i],k=+b.dataset.hk,c=CID,f=b.dataset.hf,t=f?s&&s.fl[k]:s&&s.log[k];if(!s)return;
  ask("Remove "+(f?"the fail":"the pass for "+pl(s,k))+" from "+s.name+" on "+ds(t)+"?",f?"Remove fail":"Remove pass",function(){if(!same(c,i,s)||(f?s.fl[k]:s.log[k])!==t)return;
   if(f){s.fl.splice(k,1);save();render();toast("Fail removed for "+fn(s));return}
@@ -3644,9 +3643,10 @@ function histRemove(b){if(!b)return;var i=+b.dataset.hi,s=S[i],k=+b.dataset.hk,c
 /* The Pass list (Progress): every Memo pass in the class on a page of its own, newest first, for a teacher to scan.
    It filters by period (LP), by student (LS, the student's name, so it survives a re-sort of the class) and can take
    in fails (LK). The Student, Date and Target headings sort (LO, with LD the direction). The score comes from the
-   Memo test the pass was recorded with; a past pass added by hand has none. It only shows passes: removing one is
-   done on Pass history. */
+   Memo test the pass was recorded with; a past pass added by hand has none. Add a past pass sits above the list, and each row has
+   a Remove button; both are for admins only. */
 var LP="m",LK="p",LS="",LO="t",LD=-1,
+ LDEL='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>',
  LSRT='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
 function lFrom(){var n=new Date();if(LP==="w")return [wk0(Date.now()),Infinity];if(LP==="m")return [ms0(),Infinity];
  if(LP==="lm")return [new Date(n.getFullYear(),n.getMonth()-1,1).getTime(),ms0()];return [-Infinity,Infinity]}
@@ -3666,13 +3666,14 @@ function plist(){if(LS&&!S.some(function(s){return s.name===LS}))LS="";
  if(!E.length){$("plist").innerHTML='<div class="empty"><b>'+(all.length?'Nothing recorded '+(per||'for '+esc(LS)):'No passes or fails recorded yet')+'</b>'
   +(all.length&&LP!=="a"?'<button type="button" class="btn sm quiet" data-lp="a">Show all</button>':all.length?'':'They appear here as soon as you add one.')+'</div>';return}
  function th(k,lab){var on=LO===k;return '<th scope="col"'+(on?' aria-sort="'+(LD>0?'ascending':'descending')+'"':'')+'><button type="button" class="srt'+(on?' on'+(LD>0?'':' dn'):'')+'" data-lo="'+k+'">'+lab+LSRT+'</button></th>'}
- $("plist").innerHTML='<div class="tablewrap"><table class="tbl stackable dir phl"><thead><tr>'+th("n","Student")+th("t","Date")+th("l","Target passed")+'<th scope="col">Level</th><th scope="col" class="num">Score</th></tr></thead><tbody>'
+ $("plist").innerHTML='<div class="tablewrap"><table class="tbl stackable dir phl'+(STAFF?'':' ed')+'"><thead><tr>'+th("n","Student")+th("t","Date")+th("l","Target passed")+'<th scope="col">Level</th><th scope="col" class="num">Score</th>'+(STAFF?'':'<th scope="col"><span class="sr-only">Remove</span></th>')+'</tr></thead><tbody>'
   +E.map(function(e){var s=S[e.i],sc=e.f?null:lScore(s,e.k);
    return '<tr'+(e.f?' class="phf"':'')+'><td class="lead"><button type="button" class="lk" data-ls="'+esc(s.name)+'" title="Show only '+esc(s.name)+'">'+esc(s.name)+'</button></td>'
     +'<td data-label="Date" class="c-l">'+lDay(e.t)+'</td>'
     +'<td data-label="Target passed">'+(e.f?'<span class="fail">Not passed</span>':chip(lc(e.l),esc(e.x)))+'</td>'
     +'<td data-label="Level">'+(e.f?'<span class="zero">–</span>':esc(lLevel(e.l)))+'</td>'
-    +'<td data-label="Score" class="num'+(sc==null?' zero':'')+'">'+(sc==null?'–':sc+'/5')+'</td></tr>'}).join("")
+    +'<td data-label="Score" class="num'+(sc==null?' zero':'')+'">'+(sc==null?'–':sc+'/5')+'</td>'
+    +(STAFF?'':'<td class="act"><button class="ibtn phx" type="button" data-hi="'+e.i+'" data-hk="'+e.k+'"'+(e.f?' data-hf="1"':'')+' aria-label="Remove '+(e.f?'fail':'pass '+esc(e.x))+' for '+esc(s.name)+' on '+ds(e.t)+'" title="Remove">'+LDEL+'</button></td>')+'</tr>'}).join("")
   +'</tbody></table></div>'}
 /* Quran scores (Progress): each student's average lesson score for a period, highest first, as a bar out of 5 in the
    score colours, with how many scores and absences it comes from. Absences are left out of the average. */
@@ -3695,7 +3696,8 @@ $("qsL").addEventListener("click",function(e){var p=e.target.closest("[data-qsp]
 $("lS").addEventListener("change",function(){LS=this.value;plist()});
 $("plist").addEventListener("click",function(e){var p=e.target.closest("[data-lp]");if(p){setSeg("lP",p.dataset.lp);return}
  var o=e.target.closest("[data-lo]");if(o){var k=o.dataset.lo;if(LO===k)LD=-LD;else{LO=k;LD=k==="t"?-1:1}plist();var f=$("plist").querySelector('[data-lo="'+k+'"]');if(f)f.focus();return}
- var w=e.target.closest("[data-ls]");if(w){LS=LS===w.dataset.ls?"":w.dataset.ls;plist();$("lS").focus()}});
+ var w=e.target.closest("[data-ls]");if(w){LS=LS===w.dataset.ls?"":w.dataset.ls;plist();$("lS").focus();return}
+ if(!STAFF)histRemove(e.target.closest("[data-hi]"))});
 
 /* ---------- Class: Memo and Quran sheets ---------- */
 var TP="r",QP="r";
@@ -4383,7 +4385,7 @@ function render(){
  var d=new Date(),ms=new Date(d.getFullYear(),d.getMonth(),1).getTime();S.forEach(function(s){s.mp=s.log.filter(function(t){return t>=ms}).length});
  classBand();
  quran();sheet();memo();
- lanes();$("dist").innerHTML=distHtml(S);$("wk").innerHTML=weekChart(allLogs(S));past();plist();qscores();
+ lanes();$("dist").innerHTML=distHtml(S);past();plist();qscores();
  if(CUR==="G")repDraw();
  }
 
@@ -4720,9 +4722,9 @@ function trSwap(w){w.classList.remove("swap");void w.offsetWidth;w.classList.add
 function swapIn(box){if(!box||!box.animate||QM.matches)return;Array.prototype.forEach.call(box.children,function(c,i){if(i>24)return;
  c.animate([{opacity:0,transform:"translateY(6px)"},{opacity:1,transform:"none"}],{duration:260,delay:Math.min(i,10)*28,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"})})}
 function setSeg(id,v){var g=$(id);Array.prototype.forEach.call(g.querySelectorAll("button"),function(b){var k=b.dataset.p||b.dataset.k||b.dataset.t;b.setAttribute("aria-pressed",k===v)});
- if(id==="hP")HP=v;if(id==="lP")LP=v;if(id==="qsP")QSP=v;if(id==="lK")LK=v;if(id==="tP")TP=v;if(id==="qP")QP=v;if(id==="rP"){RP=v;master();swapIn($("mst").querySelector(".rk4"));return}
+ if(id==="lP")LP=v;if(id==="qsP")QSP=v;if(id==="lK")LK=v;if(id==="tP")TP=v;if(id==="qP")QP=v;if(id==="rP"){RP=v;master();swapIn($("mst").querySelector(".rk4"));return}
  if(CID)render()}
-["hP","lP","lK","qsP","tP","qP"].forEach(function(id){$(id).addEventListener("click",function(e){var b=e.target.closest("button");if(b)setSeg(id,b.dataset.p||b.dataset.k||b.dataset.t)})});
+["lP","lK","qsP","tP","qP"].forEach(function(id){$(id).addEventListener("click",function(e){var b=e.target.closest("button");if(b)setSeg(id,b.dataset.p||b.dataset.k||b.dataset.t)})});
 /* Views inside a class tab (Quran, Memo, Progress): one pane at a time, kept while moving between classes. */
 var VW={Q:"rec",D:"lv",T:"day"};
 function view(k,v){VW[k]=v;var sec=$("v"+k);sec.setAttribute("data-v",v);Array.prototype.forEach.call(sec.querySelectorAll(".pane"),function(p){p.hidden=p.dataset.pane!==v});
@@ -4743,13 +4745,15 @@ function navL(){
 /* The phone dock (tokens.css): a teacher always has Home and their class pages; an admin has Home, Classes and
    Record, and the class pages while a class is open, with Classes first to get back. Class pages tapped from
    elsewhere open the class used last. Everything else is under More, the full menu. */
+/* Phones hide the class tab row (template.css), so Progress and Reports are in More with Class settings. */
+var WIDE=window.matchMedia("(min-width:960px)");
 var LASTC=null,DKC={dQ:"Q",dT:"T"};try{LASTC=localStorage.getItem("mysafar.lastClass")}catch(e){}
 function lastC(){return LASTC&&ST[LASTC]?LASTC:CIDS[0]}
 function dockSet(){var inC=PAGE==="C",cls=TEACHER||inC;
  $("dH").hidden=!TEACHER&&inC;$("dL").hidden=TEACHER;$("dR").hidden=TEACHER||inC;
  cur($("dH"),PAGE==="M");cur($("dL"),PAGE==="L");cur($("dR"),PAGE==="R");
  Object.keys(DKC).forEach(function(id){$(id).hidden=!cls;cur($(id),inC&&CUR===DKC[id])});
- $("nS").hidden=!inC;cur($("nS"),inC&&CUR==="S");$("dock").querySelector(".dk-more").classList.toggle("on",inC&&CUR==="S")}
+ var ph=!WIDE.matches;$("nCD").hidden=!inC||!ph;cur($("nCD"),inC&&CUR==="D");$("nCG").hidden=!inC||!ph;cur($("nCG"),inC&&CUR==="G");$("nS").hidden=!inC;cur($("nS"),inC&&CUR==="S");$("dock").querySelector(".dk-more").classList.toggle("on",inC&&CUR==="S")}
 function cur(b,on){if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")}
 /* The overviews open with a greeting, as Journey2Jannah does, then say which overview this is. */
 function hello(){var on=PAGE==="M"||PAGE==="R",el=$("hello");el.hidden=!on;$("band").classList.toggle("greet",on);if(!on)return;
@@ -5092,7 +5096,7 @@ function stuRows(){var q=nkey(SQ),all=stuAll(),A=all.filter(function(o){return s
  if(nw){nw.classList.remove("snew");if(nw.scrollIntoView)nw.scrollIntoView({block:"center"});if(!QM.matches&&nw.animate)nw.animate([{backgroundColor:"#edf3ee",boxShadow:"inset 2px 0 0 #4e7d5b"},{backgroundColor:"rgba(237,243,238,0)",boxShadow:"inset 2px 0 0 rgba(78,125,91,0)"}],{duration:1200,easing:"ease-out"})}}
 var SPF=[["name","Name"],["sid","Student ID"],["fid","Family ID"],["pe","Parent email"],["dob","Date of birth"],["gender","Gender"],["sy","Year group"],["house","House"],["ist","Arabic and Islamic Studies Class"]];
 function yrs(a,b){var L=[];for(var n=a;n<=b;n++)L.push("Year "+n);return L}
-function opts(L,v,none){var A=L.slice();if(v&&A.indexOf(v)<0)A.unshift(v);return '<option value="">'+none+'</option>'+A.map(function(x){return '<option'+(x===v?' selected':'')+'>'+esc(x)+'</option>'}).join("")}
+function selOpts(L,v,none){var A=L.slice();if(v&&A.indexOf(v)<0)A.unshift(v);return '<option value="">'+none+'</option>'+A.map(function(x){return '<option'+(x===v?' selected':'')+'>'+esc(x)+'</option>'}).join("")}
 function isoDay(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
 function ageOn(dob){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(dob||"");if(!m)return null;var n=new Date(),a=n.getFullYear()-m[1];if(n.getMonth()+1<+m[2]||n.getMonth()+1===+m[2]&&n.getDate()<+m[3])a--;return a}
 function dobText(dob,bare){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(dob||"");if(!m)return "";var a=ageOn(dob);return (+m[3])+" "+"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ")[m[2]-1]+" "+m[1]+(a>=0&&!bare?" (age "+a+")":"")}
@@ -5112,9 +5116,9 @@ function stuForm(s,c){var AIL=aiClasses(),ist=s.ist||"";if(ist&&AIL.indexOf(ist)
   +'<label>Family ID<input id="spfid" maxlength="40" autocomplete="off" placeholder="SP…" value="'+esc(s.fid||"")+'"></label>'
   +'<label>Parent email<input id="sppe" type="email" maxlength="254" autocomplete="off" placeholder="Where their term report is sent" value="'+esc(s.pe||"")+'"></label>'
   +'<div class="spdob"><label>Date of birth<input id="spdob" type="date" max="'+isoDay(new Date())+'" value="'+esc(s.dob||"")+'"></label><button type="button" class="lk" id="spdobX"'+(s.dob?'':' hidden')+'>Clear date of birth</button></div>'
-  +'<label>Gender<select id="spgender">'+opts(["Female","Male"],s.gender||"","Not recorded")+'</select></label>'
-  +'<label>Year group<select id="spsy">'+opts(["Reception"].concat(yrs(1,13)),s.sy||"","Not recorded")+'</select></label>'
-  +'<label>House<select id="sphouse">'+opts(HOUSES,s.house||"","Not set yet")+'</select></label>'
+  +'<label>Gender<select id="spgender">'+selOpts(["Female","Male"],s.gender||"","Not recorded")+'</select></label>'
+  +'<label>Year group<select id="spsy">'+selOpts(["Reception"].concat(yrs(1,13)),s.sy||"","Not recorded")+'</select></label>'
+  +'<label>House<select id="sphouse">'+selOpts(HOUSES,s.house||"","Not set yet")+'</select></label>'
   +'</div>'}
 /* The form's values, tidied, or an error shown under it. me is the student being changed (none when adding). */
 function stuVals(me,err,L){var v={},dup=null,to=$("spcls").value;SPF.forEach(function(f){v[f[0]]=$("sp"+f[0]).value.replace(/\s+/g," ").trim()});
@@ -5391,6 +5395,8 @@ $("nM").onclick=nav("M");$("nL").onclick=nav("L");$("nU").onclick=nav("U");$("nR
 $("swc").onclick=switcher;$("nB").onclick=presenter;$("nA").onclick=nav("A");
 $("dH").onclick=nav("M");$("dL").onclick=nav("L");$("dR").onclick=nav("R");
 Object.keys(DKC).forEach(function(id){$(id).onclick=function(){var k=DKC[id];if(PAGE==="C"){if(k===CUR)return;turn(function(){tab(k);window.scrollTo(0,0)});return}turn(function(){var c=lastC();if(c)go(c,k);else go("L")})}});
+[["nCD","D"],["nCG","G"]].forEach(function(x){$(x[0]).onclick=function(){if(PAGE!=="C")return;tab(x[1]);$("navt").checked=false;window.scrollTo(0,0)}});
+if(WIDE.addEventListener)WIDE.addEventListener("change",dockSet);
 $("nS").onclick=function(){if(PAGE!=="C")return;tab("S");$("navt").checked=false;window.scrollTo(0,0)};
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&$("navt").checked){$("navt").checked=false;$("navt").focus()}});
 /* The dock steps aside while a text field has the keyboard open on a touch screen. */
@@ -5398,7 +5404,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&$("navt").c
  function typing(el){return el&&(el.tagName==="TEXTAREA"||el.isContentEditable||el.tagName==="INPUT"&&!/^(checkbox|radio|button|submit|file|range|color)$/.test(el.type))}
  document.addEventListener("focusin",function(e){root.classList.toggle("typing",typing(e.target))});
  document.addEventListener("focusout",function(){setTimeout(function(){root.classList.toggle("typing",typing(document.activeElement))},60)})})();
-function goPast(){if(DMODE==="side")closeDrawer();tab("D");view("D","hi");$("pastD").open=true;$("pS").focus()}
+function goPast(){if(STAFF)return;if(DMODE==="side")closeDrawer();tab("D");view("D","pl");$("pastD").open=true;$("pS").focus()}
 document.addEventListener("click",function(e){if(e.target.closest("[data-past]"))goPast()});
 /* Links between screens: open a class (and tab), switch an overview or class tab, expand a list, open a full list. */
 document.addEventListener("click",function(e){var b=e.target.closest("[data-open],[data-ct],[data-mt],[data-exp],[data-list],[data-pg]");if(!b||b.closest("#dlg"))return;
