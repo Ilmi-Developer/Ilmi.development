@@ -2883,7 +2883,6 @@ html[data-mode="dark"] .repb.has{color:#1c2230}
  <div class="navw">
  <nav class="navs" aria-label="Main" id="nav">
   <button class="nav dkx" id="nCD" type="button" hidden><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-4M12 16V8M17 16V5"/></svg>Class progress</button>
-  <button class="nav dkx" id="nCG" type="button" hidden><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h6"/></svg>Class reports</button>
   <button class="nav dkx" id="nS" type="button" hidden><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Class settings</button>
   <button class="nav" id="nM" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>Overview</button>
   <button class="nav" id="nR" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>Record</button>
@@ -4748,7 +4747,7 @@ function navL(){
 /* The phone dock (tokens.css): a teacher always has Home and their class pages; an admin has Home, Classes and
    Record, and the class pages while a class is open, with Classes first to get back. Class pages tapped from
    elsewhere open the class used last. Everything else is under More, the full menu. */
-/* Phones hide the class tab row (template.css), so Progress and Reports are in More with Class settings. */
+/* Phones hide the class tab row (template.css), so Progress is in More with Class settings. */
 var WIDE=window.matchMedia("(min-width:960px)");
 var LASTC=null,DKC={dQ:"Q",dT:"T"};try{LASTC=localStorage.getItem("mysafar.lastClass")}catch(e){}
 function lastC(){return LASTC&&ST[LASTC]?LASTC:CIDS[0]}
@@ -4756,7 +4755,7 @@ function dockSet(){var inC=PAGE==="C",cls=TEACHER||inC;
  $("dH").hidden=!TEACHER&&inC;$("dL").hidden=TEACHER;$("dR").hidden=TEACHER||inC;
  cur($("dH"),PAGE==="M");cur($("dL"),PAGE==="L");cur($("dR"),PAGE==="R");
  Object.keys(DKC).forEach(function(id){$(id).hidden=!cls;cur($(id),inC&&CUR===DKC[id])});
- var ph=!WIDE.matches;$("nCD").hidden=!inC||!ph;cur($("nCD"),inC&&CUR==="D");$("nCG").hidden=!inC||!ph;cur($("nCG"),inC&&CUR==="G");$("nS").hidden=!inC;cur($("nS"),inC&&CUR==="S");$("dock").querySelector(".dk-more").classList.toggle("on",inC&&CUR==="S")}
+ var ph=!WIDE.matches;$("nCD").hidden=!inC||!ph;cur($("nCD"),inC&&CUR==="D");$("nS").hidden=!inC;cur($("nS"),inC&&CUR==="S");$("dock").querySelector(".dk-more").classList.toggle("on",inC&&CUR==="S")}
 function cur(b,on){if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")}
 /* The overviews open with a greeting, as Journey2Jannah does, then say which overview this is. */
 function hello(){var on=PAGE==="M"||PAGE==="R",el=$("hello");el.hidden=!on;$("band").classList.toggle("greet",on);if(!on)return;
@@ -5398,7 +5397,7 @@ $("nM").onclick=nav("M");$("nL").onclick=nav("L");$("nU").onclick=nav("U");$("nR
 $("swc").onclick=switcher;$("nB").onclick=presenter;$("nA").onclick=nav("A");
 $("dH").onclick=nav("M");$("dL").onclick=nav("L");$("dR").onclick=nav("R");
 Object.keys(DKC).forEach(function(id){$(id).onclick=function(){var k=DKC[id];if(PAGE==="C"){if(k===CUR)return;turn(function(){tab(k);window.scrollTo(0,0)});return}turn(function(){var c=lastC();if(c)go(c,k);else go("L")})}});
-[["nCD","D"],["nCG","G"]].forEach(function(x){$(x[0]).onclick=function(){if(PAGE!=="C")return;tab(x[1]);$("navt").checked=false;window.scrollTo(0,0)}});
+[["nCD","D"]].forEach(function(x){$(x[0]).onclick=function(){if(PAGE!=="C")return;tab(x[1]);$("navt").checked=false;window.scrollTo(0,0)}});
 if(WIDE.addEventListener)WIDE.addEventListener("change",dockSet);
 $("nS").onclick=function(){if(PAGE!=="C")return;tab("S");$("navt").checked=false;window.scrollTo(0,0)};
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&$("navt").checked){$("navt").checked=false;$("navt").focus()}});

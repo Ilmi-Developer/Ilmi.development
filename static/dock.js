@@ -125,7 +125,7 @@
   for (var i = 0; i < kids.length; i++) {
     var k = kids[i];
     if (k.classList.contains("navi")) continue;
-    // The class's Progress, Reports and Settings (shown while a class is open) go with the class pages.
+    // The class's Progress and Settings (shown while a class is open) go with the class pages.
     if (k.classList.contains("dkx")) { classKeys.push(k); continue; }
     if (k.id === "adminNav") {
       if (k.querySelector(".navh")) admin = adminFolder([k]);
