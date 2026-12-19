@@ -19,36 +19,36 @@ STAFF = (
     ("Lead Admin", "Ustadh Dahyim"),
 )
 
-# The staircase parents take to go upstairs: the one behind them as they read the screen (there are others).
-STAIRS = "Take the stairs behind you"
-
 # Teachers who aren't in today: their row says so.
 ABSENT = {"Ustadh Ajmal"}
 
 # Notices along the top of the page: the headline, then the rest.
 NOTICES = (("Term 1 reports", "will be shared via email"),)
 
-# Each part of the building: upstairs or downstairs, how to find it, and its rooms with the class teacher in each for
-# the new year.
+# Each part of the building: upstairs or downstairs, its icon (an arrow left or right, or the stairs), how to find it
+# from where parents stand reading the screen, and its rooms with the class teacher in each for the new year. The stairs
+# to take are the ones behind them as they read the screen (there are others).
+STAIRS = "Take the stairs behind you"
+
 ROOMS = (
-    ("Downstairs", "Exit corridor", (
+    ("Downstairs", "right", ("Exit corridor", "to your right"), (
         ("S18", "ICT", "Ustadh Ajmal"),
         ("S19", "", "Ustadh Hamza"),
         ("S20", "", "Ustadh Fawaaz"),
         ("S23", "", "Ustadha Sumayyah"),
     )),
-    ("Downstairs", "Staff room corridor", (
+    ("Downstairs", "left", ("Staff room corridor", "to your left"), (
         ("B30", "", "Ustadha Hannah"),
         ("B31", "", "Ustadha Nasrin"),
         ("Small ICT Room", "", "Ustadha Kawthar & Ustadha Samira"),
         ("Conference Room", "", "Ustadh Mustafa"),
     )),
-    ("Upstairs", "then turn right at the top", (
+    ("Upstairs", "stairs", (STAIRS, "then turn right at the top"), (
         ("S26", "", "Ustadh Ibraheem"),
         ("S28", "", "Ustadh Rayaan"),
         ("S29", "", "Ustadh Riyad"),
     )),
-    ("Upstairs", "then turn left at the top", (
+    ("Upstairs", "stairs", (STAIRS, "then turn left at the top"), (
         ("B33", "", "Ustadh Faeez"),
         ("B34", "", "Ustadha Ikra"),
         ("B35", "", "Ustadha Nusrat"),
@@ -76,5 +76,5 @@ BAKE_SALE = (
 @bp.get("/parents-morning")
 def page():
     # server.py signs the visitor in first (this isn't a public path) and gives the page its script nonce.
-    return render_template("parents_morning.html", term=TERM, rooms=ROOMS, bake_sale=BAKE_SALE, stairs=STAIRS,
+    return render_template("parents_morning.html", term=TERM, rooms=ROOMS, bake_sale=BAKE_SALE,
                            absent=ABSENT, notices=NOTICES, staff=STAFF)

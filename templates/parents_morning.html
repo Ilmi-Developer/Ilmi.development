@@ -52,6 +52,17 @@ header{display:flex;align-items:center;gap:1.6vw;padding-bottom:1.8vh;border-bot
 .part h3{flex:none;margin:0;min-height:11vh;padding:2vh 1.2vw 1.5vh;display:flex;align-items:center;gap:.9vw;line-height:1.1;color:var(--navy);border-bottom:.2vh solid var(--line)}
 .part h3 svg{flex:none;width:4.6vh;height:4.6vh;color:var(--gold)}
 .part h3 b{display:block;font-size:3.6vh;font-weight:800}
+/* The icons point the way: the downstairs arrows nudge towards their corridor, and the stairs draw themselves from the
+   bottom step up and rise a little, as if climbing. With reduced motion they simply stand still, fully drawn. */
+.go.left{animation:nudgeL 1.6s ease-in-out infinite}
+.go.right{animation:nudgeR 1.6s ease-in-out infinite}
+@keyframes nudgeL{50%{transform:translateX(-.9vh)}}
+@keyframes nudgeR{50%{transform:translateX(.9vh)}}
+.climb{overflow:visible}
+.climb path:first-child{stroke-dasharray:1;stroke-dashoffset:0;animation:steps 2.8s ease-in-out infinite}
+.climb .tip{animation:tip 2.8s ease-in-out infinite}
+@keyframes steps{0%{stroke-dashoffset:1;transform:translateY(.6vh)}55%{stroke-dashoffset:0;transform:none}85%{stroke-dashoffset:0;opacity:1;transform:translateY(-.4vh)}100%{stroke-dashoffset:0;opacity:0;transform:translateY(-.6vh)}}
+@keyframes tip{0%,45%{opacity:0;transform:translate(-.4vh,.4vh)}60%,85%{opacity:1;transform:none}100%{opacity:0;transform:translate(.3vh,-.3vh)}}
 .part h3 span span{display:block;font-size:2vh;font-weight:600;color:var(--mute);margin-top:.3vh;white-space:nowrap}
 .part ul{list-style:none;margin:0;padding:.4vh 0;flex:1;min-height:0;display:flex;flex-direction:column}
 .part li{flex:1 1 0;min-height:0;max-height:8.4vh;display:flex;align-items:center;gap:1vw;padding:0 1.2vw;border-top:.15vh solid #f0ebdd;animation:fade .7s both}
@@ -92,9 +103,9 @@ header{display:flex;align-items:center;gap:1.6vw;padding-bottom:1.8vh;border-bot
 </header>
 
 <main class="parts">
-{% for floor, where, list in rooms %}
+{% for floor, icon, ways, list in rooms %}
   <article class="part {{ 'up' if floor == 'Upstairs' else 'down' }}">
-    <h3>{% if floor == 'Upstairs' %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h4v-4h4v-4h4V8h4V4"/><path d="m15 4h4v4"/></svg>{% else %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M5 20V9l7-5 7 5v11"/><path d="M10 20v-6h4v6"/></svg>{% endif %}<span><b>{{ floor }}</b>{% if floor == 'Upstairs' %}<span>{{ stairs }}</span>{% endif %}<span>{{ where }}</span></span></h3>
+    <h3>{% if icon == 'stairs' %}<svg class="climb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="M3 20h4v-4h4v-4h4V8h4V4"/><path class="tip" d="m15 4h4v4"/></svg>{% else %}<svg class="go {{ icon }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{% if icon == 'left' %}<path d="M20 12H5m6-6-6 6 6 6"/>{% else %}<path d="M4 12h15m-6-6 6 6-6 6"/>{% endif %}</svg>{% endif %}<span><b>{{ floor }}</b>{% for way in ways %}<span>{{ way }}</span>{% endfor %}</span></h3>
     <ul>
     {% for room, extra, teacher in list %}
       <li{% if teacher in absent %} class="away"{% endif %}><span class="room{% if room|length > 4 %} long{% endif %}">{{ room }}{% if extra %}<small>{{ extra }}</small>{% endif %}</span><span class="who{% if teacher|length > 20 %} long{% endif %}">{{ teacher }}{% if teacher in absent %}<span class="off">Unfortunately not in today</span>{% endif %}</span></li>
