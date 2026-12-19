@@ -375,7 +375,7 @@ until every page has been shown. Names wrap rather than being cut off.
 presenter for the hall screen on a parents' morning, kept quiet and professional: cream paper, white cards, deep navy
 type and one muted gold accent. It shows the class teachers (Ustadh or Ustadha) and their rooms, grouped by downstairs and
 upstairs with directions (take the stairs behind you, then turn left or right at the top), an "Unfortunately not in
-today" line on any teacher who is away, notices for parents (Term 1 reports by email) and the bake sale prices in a small
+today" line on any teacher who is away, notices for parents (Term 1 reports shared via email) and the bake sale prices in a small
 strip along the bottom. Movement is small: the cards settle in when the page opens and a glint runs along each card's
 gold rule now and then; nothing that needs reading moves, and it all stops for reduced motion. Any signed-in member of
 staff can open it (Presenter on the admin menu has a button). The rooms, absences, notices and prices are lists in

@@ -16,7 +16,7 @@ STAIRS = "Take the stairs behind you"
 ABSENT = {"Ustadh Ajmal"}
 
 # Notices along the top of the page: the headline, then the rest.
-NOTICES = (("Term 1 reports", "will be sent to your email"),)
+NOTICES = (("Term 1 reports", "will be shared via email"),)
 
 # Each part of the building: upstairs or downstairs, how to find it, and its rooms with the class teacher in each for
 # the new year.
@@ -30,7 +30,7 @@ ROOMS = (
     ("Downstairs", "Staff room corridor", (
         ("B30", "", "Ustadha Hannah"),
         ("B31", "", "Ustadha Nasrin"),
-        ("Library", "Qari Zayd Room", "Ustadha Kawthar & Ustadha Samira"),
+        ("Small ICT Room", "", "Ustadha Kawthar & Ustadha Samira"),
         ("Conference Room", "", "Ustadh Mustafa"),
     )),
     ("Upstairs", "then turn right at the top", (
