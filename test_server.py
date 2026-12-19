@@ -1652,6 +1652,19 @@ class DashboardTests:
             tx.execute("DELETE FROM classroom_members WHERE class_id = 'yr3-a'")
         self.assertEqual(tab.get(link + "/data", headers={"X-View": key}).status_code, 410)
 
+    def test_parents_morning_presenter(self):
+        self.assertEqual(self.app.test_client().get("/parents-morning").status_code, 302)  # staff only
+        page = self.client.get("/parents-morning")
+        self.assertEqual(page.status_code, 200)
+        self.assertIn("script-src 'self' 'nonce-", page.headers["Content-Security-Policy"])
+        html = page.get_data(as_text=True)
+        for text in ("Find your child", "S Wing downstairs", "Br Ajmal", "Sr Kawthar &amp; Sr Samira", "Conference Room",
+                     "Victoria Sponge", "£1.50", "per slice"):
+            self.assertIn(text, html)
+        self.assertIn('href="/parents-morning"', self.client.get("/admin/tv").get_data(as_text=True))
+        self.add_user("t@example.com", classes=[])
+        self.assertEqual(self.sign_in("t@example.com", "teacher-password-1").get("/parents-morning").status_code, 200)
+
     def test_tv_screen_links(self):
         student = self.tv_student("Aisha Khan", house="Makkah", tg=[1])
         self.assertEqual(self.write(state=dict(self.state, S=[student])).status_code, 200)

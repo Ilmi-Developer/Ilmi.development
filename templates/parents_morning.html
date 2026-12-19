@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" href="/favicon.png?v=4">
+<title>Ilmi · Parents' morning</title>
+<style>
+@font-face{font-family:"Atkinson Next";src:url(/fonts/atkinson-next-latin.woff2) format("woff2");font-weight:200 800;font-display:swap}
+/* The Parents' morning presenter, in the TV's olive and cream (static/tv.html): two slides that take turns every
+   20 seconds with a crossfade. Sized in vh for a 16:9 screen read across the hall. */
+:root{--olive:#3b4524;--olive2:#4a5630;--ink:#22231b;--mute:#5d5b48;--cream:#fdfaf2;--line:#e6e0cc;--gold:#f5c542;--gold2:#d99a00;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--olive);color:#fff;font-family:"Atkinson Next",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+body.idle{cursor:none}
+body:before{content:"";position:fixed;inset:0;background:radial-gradient(120vh 80vh at 85% -10%,rgba(245,197,66,.16),transparent 60%),radial-gradient(100vh 70vh at -10% 110%,rgba(255,255,255,.07),transparent 60%)}
+/* ---------- Header ---------- */
+header{position:fixed;z-index:5;top:2.2vh;left:2.4vw;right:2.4vw;display:flex;align-items:center;gap:1.4vw}
+.brand{display:flex;align-items:center;gap:1vw;background:var(--olive2);border-radius:99px;padding:.8vh 2vw .8vh .8vh;box-shadow:0 .6vh 0 rgba(30,34,16,.3)}
+.badge{width:7vh;height:7vh;border-radius:50%;background:#fff;display:grid;place-items:center}
+.badge img{width:6vh;height:6vh}
+.brand h1{margin:0;font-size:3.4vh;font-weight:800;line-height:1.05}
+.brand h1 small{display:block;font-size:1.9vh;font-weight:600;color:#dfe0c4}
+.spacer{flex:1}
+.dots{display:flex;gap:.9vh;background:var(--olive2);border-radius:99px;padding:1.1vh 1.2vw;border:0;cursor:pointer}
+.dots i{width:1.4vh;height:1.4vh;border-radius:50%;background:rgba(255,255,255,.35);transition:background .6s,transform .6s}
+.dots i.on{background:var(--gold);transform:scale(1.35)}
+.paused{font-size:2.2vh;font-weight:800;background:var(--gold);color:#2b1d00;border-radius:99px;padding:.8vh 1.4vw}
+.clock{font-size:4.4vh;font-weight:800;background:var(--olive2);border-radius:99px;padding:.6vh 1.6vw;box-shadow:0 .6vh 0 rgba(30,34,16,.3)}
+footer{position:fixed;z-index:5;left:0;right:0;bottom:0;height:.9vh;background:rgba(0,0,0,.25)}
+footer i{display:block;height:100%;width:0;background:var(--gold)}
+footer i.run{width:100%;transition:width linear}
+/* ---------- Slides ---------- */
+.slide{position:fixed;inset:12.5vh 2.4vw 3.4vh;display:flex;flex-direction:column;opacity:0;transform:scale(1.03);transition:opacity 1.1s ease,transform 1.6s cubic-bezier(.2,.7,.2,1);pointer-events:none}
+.slide.on{opacity:1;transform:none;pointer-events:auto}
+.title{display:flex;align-items:baseline;gap:1.6vw;margin:0 0 2.2vh .4vw}
+.title h2{margin:0;font-size:6vh;font-weight:800;letter-spacing:-.015em;line-height:1.05}
+.title p{margin:0;font-size:3vh;font-weight:700;color:var(--gold)}
+.on .title{animation:drop .9s .2s both cubic-bezier(.2,.9,.3,1.2)}
+@keyframes drop{from{opacity:0;transform:translateY(-2.4vh)}}
+@keyframes rise{from{opacity:0;transform:translateY(2.4vh)}}
+/* Classrooms: one cream card per wing, the room on the left and its teacher on the right. */
+.wings{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);gap:1.4vw}
+.wing{background:var(--cream);color:var(--ink);border-radius:2.2vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 .8vh 0 rgba(30,34,16,.3)}
+.on .wing{animation:rise .8s both cubic-bezier(.2,.9,.3,1.1)}
+.on .wing:nth-child(2){animation-delay:.1s}.on .wing:nth-child(3){animation-delay:.2s}.on .wing:nth-child(4){animation-delay:.3s}
+.wing h3{margin:0;padding:1.6vh 1.2vw 1.4vh;background:var(--gold);color:#2b1d00;font-size:3.1vh;font-weight:800;line-height:1.1}
+.wing h3 small{display:block;font-size:2vh;font-weight:700;opacity:.75;margin-top:.2vh}
+.wing h3 small:empty{display:none}
+.wing ul{list-style:none;margin:0;padding:.6vh 0;flex:1;display:flex;flex-direction:column}
+.wing li{flex:0 1 9.4vh;display:flex;align-items:center;gap:.9vw;padding:0 1.1vw;border-top:.15vh solid var(--line)}
+.wing li:first-child{border-top:0}
+.room{flex:none;min-width:7.4vh;padding:.7vh .6vw;border-radius:1.2vh;background:var(--olive);color:#fff;text-align:center;font-size:2.8vh;font-weight:800;line-height:1.05}
+.room.long{font-size:1.9vh;min-width:0;max-width:7.6vw}
+.room small{display:block;font-size:1.5vh;font-weight:700;color:#dfe0c4;margin-top:.2vh}
+.who{font-size:3.2vh;font-weight:800;line-height:1.1;overflow-wrap:anywhere}
+/* The bake sale: a menu of cream cards with the price in a gold tag. */
+.menu{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:1.8vh 1.4vw}
+.item{background:var(--cream);color:var(--ink);border-radius:2.2vh;display:flex;align-items:center;gap:1.2vw;padding:0 1.6vw;box-shadow:0 .8vh 0 rgba(30,34,16,.3)}
+.on .item{animation:rise .7s both cubic-bezier(.2,.9,.3,1.1)}
+{% for _ in bake_sale %}.on .item:nth-child({{ loop.index }}){animation-delay:{{ "%.2f"|format(loop.index0 * 0.07) }}s}{% endfor %}
+.item h3{margin:0;flex:1;font-size:3.8vh;font-weight:800;line-height:1.1}
+.price{flex:none;text-align:center;background:var(--gold);color:#2b1d00;border-radius:1.6vh;padding:1vh 1.1vw;min-width:9vw;box-shadow:inset 0 -.6vh 0 rgba(0,0,0,.1)}
+.price b{display:block;font-size:5.4vh;font-weight:800;line-height:1}
+.price span{display:block;font-size:2vh;font-weight:800;opacity:.8;margin-top:.2vh}
+.note{margin:2vh 0 0 .4vw;font-size:2.6vh;font-weight:700;color:#dfe0c4}
+@media (prefers-reduced-motion:reduce){.slide,.slide.on{transition:opacity .3s}.on .title,.on .wing,.on .item{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="badge"><img src="/logo.png?v=4" alt="" width="80" height="80"></span><h1>Parents' morning<small>Welcome, and thank you for coming</small></h1></div>
+  <span class="spacer"></span>
+  <span class="paused" id="paused" hidden>Paused</span>
+  <button class="dots" id="dots" type="button" aria-label="Next slide"><i class="on"></i><i></i></button>
+  <div class="clock" id="clock" aria-hidden="true"></div>
+</header>
+
+<section class="slide on" aria-label="Classrooms {{ year }}">
+  <div class="title"><h2>Find your child's teacher</h2><p>Classrooms {{ year }}</p></div>
+  <div class="wings">
+  {% for wing, where, list in rooms %}
+    <article class="wing">
+      <h3>{{ wing }}<small>{{ where }}</small></h3>
+      <ul>
+      {% for room, extra, teacher in list %}
+        <li><span class="room{% if room|length > 4 %} long{% endif %}">{{ room }}{% if extra %}<small>{{ extra }}</small>{% endif %}</span><span class="who">{{ teacher }}</span></li>
+      {% endfor %}
+      </ul>
+    </article>
+  {% endfor %}
+  </div>
+</section>
+
+<section class="slide" aria-label="Cakes and refreshments">
+  <div class="title"><h2>Cakes &amp; refreshments</h2><p>Bake sale</p></div>
+  <div class="menu">
+  {% for name, price, per in bake_sale %}
+    <article class="item"><h3>{{ name }}</h3><div class="price"><b>{{ price }}</b><span>{{ per }}</span></div></article>
+  {% endfor %}
+  </div>
+  <p class="note">Every purchase supports the madrasah. JazakAllahu khayran!</p>
+</section>
+
+<footer><i id="bar"></i></footer>
+
+<script>
+(function(){
+  /* Slides change every 20 seconds. Click the dots or press → / Space for the next slide, ← for the last one,
+     P to pause and F for full screen. The pointer hides when it stops moving. */
+  var EVERY=20000,slides=document.querySelectorAll(".slide"),dots=document.querySelectorAll("#dots i"),bar=document.getElementById("bar"),
+      at=0,timer=null,paused=false,idle=null;
+  function run(){
+    clearTimeout(timer);bar.classList.remove("run");bar.style.transitionDuration="0s";bar.style.width="0";
+    if(paused)return;
+    void bar.offsetWidth;bar.style.transitionDuration=EVERY+"ms";bar.style.width="";bar.classList.add("run");
+    timer=setTimeout(function(){show(at+1)},EVERY);
+  }
+  function show(n){
+    at=(n+slides.length)%slides.length;
+    for(var i=0;i<slides.length;i++){slides[i].classList.toggle("on",i===at);dots[i].classList.toggle("on",i===at)}
+    run();
+  }
+  function pause(){paused=!paused;document.getElementById("paused").hidden=!paused;run()}
+  function full(){if(document.fullscreenElement)document.exitFullscreen();else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen()}
+  document.getElementById("dots").onclick=function(){show(at+1)};
+  document.addEventListener("keydown",function(e){
+    if(e.key==="ArrowRight"||e.key===" "||e.key==="PageDown"){e.preventDefault();show(at+1)}
+    else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();show(at-1)}
+    else if(e.key==="p"||e.key==="P")pause();
+    else if(e.key==="f"||e.key==="F")full();
+  });
+  document.addEventListener("dblclick",full);
+  document.addEventListener("mousemove",function(){document.body.classList.remove("idle");clearTimeout(idle);idle=setTimeout(function(){document.body.classList.add("idle")},3000)});
+  function tick(){document.getElementById("clock").textContent=new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}
+  tick();setInterval(tick,10000);run();
+})();
+</script>
+</body>
+</html>

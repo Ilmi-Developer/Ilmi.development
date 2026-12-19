@@ -371,6 +371,12 @@ highlighted. Star of the week and Passed a book shrink to fit, but never below
 into pages that turn every 10 seconds ("Page 1 of 3"), and the slide stays up
 until every page has been shown. Names wrap rather than being cut off.
 
+**Parents' morning** (`/parents-morning`, `templates/parents_morning.html`, `parents_morning.py`) is a two-slide
+presenter in the TV's olive and cream for the hall screen on a parents' morning: the class teachers by wing and room,
+and the bake sale prices. Any signed-in member of staff can open it (Presenter on the admin menu has a button). The rooms
+and prices are lists in `parents_morning.py`. Slides change every 20 seconds; → or Space for the next, ← for the last,
+P to pause, F or a double-click for full screen.
+
 ## Design skills in this repository
 
 `.claude/skills/impeccable` (pbakaus/impeccable) and
