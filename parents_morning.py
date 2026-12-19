@@ -1,8 +1,8 @@
 """The Parents' morning presenter: a full-screen page for the hall's big screen on a parents' morning.
 
-It plays two slides in turn: where each class teacher is this year (2026/27, by wing and room) and the bake sale's
-prices. Nothing on it comes from the classrooms or students, so it shows no student's details. Any signed-in member of
-staff can open it at /parents-morning (from Presenter on the admin menu); the figures are kept here, so changing a room
+One page: where each class teacher is this year (2026/27, upstairs or downstairs, with directions, and the room),
+and the bake sale's prices in a small strip along the bottom. Nothing on it comes from the classrooms or students, so
+it shows no student's details. Any signed-in member of staff can open it at /parents-morning (from Presenter on the admin menu); the figures are kept here, so changing a room
 or a price is a change to the lists below.
 """
 from flask import Blueprint, render_template
@@ -11,33 +11,34 @@ bp = Blueprint("parents_morning", __name__)
 
 YEAR = "2026/27"
 
-# Wing, where it is, and its rooms with the class teacher in each for the new year.
+# Each part of the building: upstairs or downstairs, how to find it, and its rooms with the class teacher in each for
+# the new year.
 ROOMS = (
-    ("S Wing downstairs", "Exit corridor", (
-        ("S18", "ICT", "Br Ajmal"),
-        ("S19", "", "Br Hamza"),
-        ("S20", "", "Br Fawaaz"),
-        ("S23", "", "Sr Sumayyah"),
+    ("Downstairs", "Exit corridor", (
+        ("S18", "ICT", "Ustadh Ajmal"),
+        ("S19", "", "Ustadh Hamza"),
+        ("S20", "", "Ustadh Fawaaz"),
+        ("S23", "", "Ustadha Sumayyah"),
     )),
-    ("S Wing upstairs", "Low ceiling corridor", (
-        ("S26", "", "Br Ibraheem"),
-        ("S28", "", "Br Rayaan"),
-        ("S29", "", "Br Riyad"),
+    ("Downstairs", "Staff room corridor", (
+        ("B30", "", "Ustadha Hannah"),
+        ("B31", "", "Ustadha Nasrin"),
+        ("Library", "Qari Zayd Room", "Ustadha Kawthar & Ustadha Samira"),
+        ("Conference Room", "", "Ustadh Mustafa"),
     )),
-    ("B Wing downstairs", "Staff room corridor", (
-        ("B30", "", "Sr Hannah"),
-        ("B31", "", "Sr Nasrin"),
-        ("Library", "Qari Zayd Room", "Sr Kawthar & Sr Samira"),
-        ("Conference Room", "", "Br Mustafa"),
+    ("Upstairs", "Go upstairs and turn right", (
+        ("S26", "", "Ustadh Ibraheem"),
+        ("S28", "", "Ustadh Rayaan"),
+        ("S29", "", "Ustadh Riyad"),
     )),
-    ("B Wing upstairs", "", (
-        ("B33", "", "Br Faeez"),
-        ("B34", "", "Sr Ikra"),
-        ("B35", "", "Sr Nusrat"),
-        ("B36", "", "Sr Sophia"),
-        ("B37", "", "Sr Thanisha"),
-        ("B9", "", "Br Sufyaan"),
-        ("ICT", "", "Sr Hafsa"),
+    ("Upstairs", "Go upstairs and turn left", (
+        ("B33", "", "Ustadh Faeez"),
+        ("B34", "", "Ustadha Ikra"),
+        ("B35", "", "Ustadha Nusrat"),
+        ("B36", "", "Ustadha Sophia"),
+        ("B37", "", "Ustadha Thanisha"),
+        ("B9", "", "Ustadh Sufyaan"),
+        ("ICT", "", "Ustadha Hafsa"),
     )),
 )
 

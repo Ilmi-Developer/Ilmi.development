@@ -1658,9 +1658,11 @@ class DashboardTests:
         self.assertEqual(page.status_code, 200)
         self.assertIn("script-src 'self' 'nonce-", page.headers["Content-Security-Policy"])
         html = page.get_data(as_text=True)
-        for text in ("Find your child", "S Wing downstairs", "Br Ajmal", "Sr Kawthar &amp; Sr Samira", "Conference Room",
-                     "Victoria Sponge", "£1.50", "per slice"):
+        for text in ("Find your child", "Downstairs", "Go upstairs and turn left", "Ustadh Ajmal", "Ustadha Ikra",
+                     "Ustadha Kawthar &amp; Ustadha Samira", "Conference Room", "Victoria Sponge", "£1.50", "per slice"):
             self.assertIn(text, html)
+        self.assertNotIn("Wing", html)
+        self.assertNotRegex(html, r"\b(?:Br|Sr) ")
         self.assertIn('href="/parents-morning"', self.client.get("/admin/tv").get_data(as_text=True))
         self.add_user("t@example.com", classes=[])
         self.assertEqual(self.sign_in("t@example.com", "teacher-password-1").get("/parents-morning").status_code, 200)
