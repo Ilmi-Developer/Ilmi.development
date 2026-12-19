@@ -31,19 +31,19 @@ NOTICES = (("Term 1 reports", "will be shared via email"),)
 STAIRS = "Take the stairs behind you"
 
 ROOMS = (
-    ("Downstairs", "right", ("Exit corridor", "to your right"), (
-        ("S18", "ICT", "Ustadh Ajmal"),
-        ("S19", "", "Ustadh Hamza"),
-        ("S20", "", "Ustadh Fawaaz"),
-        ("S23", "", "Ustadha Sumayyah"),
-    )),
     ("Downstairs", "left", ("Staff room corridor", "to your left"), (
         ("B30", "", "Ustadha Hannah"),
         ("B31", "", "Ustadha Nasrin"),
         ("Small ICT Room", "", "Ustadha Kawthar & Ustadha Samira"),
         ("Conference Room", "", "Ustadh Mustafa"),
     )),
+    ("Downstairs", "right", ("Exit corridor", "to your right"), (
+        ("S19", "", "Ustadh Hamza"),
+        ("S20", "", "Ustadh Fawaaz"),
+        ("S23", "", "Ustadha Sumayyah"),
+    )),
     ("Upstairs", "stairs", (STAIRS, "then turn right at the top"), (
+        ("S18", "ICT", "Ustadh Ajmal"),
         ("S26", "", "Ustadh Ibraheem"),
         ("S28", "", "Ustadh Rayaan"),
         ("S29", "", "Ustadh Riyad"),

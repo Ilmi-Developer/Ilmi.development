@@ -11,16 +11,14 @@
 /* The Parents' morning presenter: one page for the hall screen, read from across the room. Kept quiet and
    professional: cream paper, white cards, deep navy type and one muted gold accent. The teachers fill it, notices sit at
    the top and the bake sale is a small strip along the bottom. The heading takes turns between a welcome and where to find
-   the teachers. Otherwise movement is small: the cards settle in when the page opens, and a glint runs along each card's gold rule now and then; nothing that needs reading moves. Sized in vh for a
-   16:9 screen. */
+   the teachers. Otherwise the only movement is in the direction icons; nothing that needs reading moves. Sized in vh
+   for a 16:9 screen. */
 :root{--paper:#f7f3e8;--card:#fff;--navy:#1f2d3d;--ink:#1f2933;--mute:#6b6658;--line:#e6dfcc;--gold:#b08a3e;--gold2:#e9dcb8;--away:#9b3b30;color-scheme:light}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;color:var(--ink);font-family:"Atkinson Next",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
 html{background:var(--paper)}
 body{display:flex;flex-direction:column;padding:2.6vh 2.6vw 2.6vh;gap:2vh}
 body.idle{cursor:none}
-@keyframes rise{from{opacity:0;transform:translateY(1.6vh)}}
-@keyframes fade{from{opacity:0}}
 /* ---------- Header ---------- */
 header{display:flex;align-items:center;gap:1.6vw;padding-bottom:1.8vh;border-bottom:.25vh solid var(--line)}
 .brand{flex:none;display:flex;align-items:center;gap:1vw}
@@ -34,7 +32,7 @@ header{display:flex;align-items:center;gap:1.6vw;padding-bottom:1.8vh;border-bot
 .brand h1 b span.hide{opacity:0;transform:translateY(1.2vh)}
 .spacer{flex:1}
 .notice{margin:0;display:flex;align-items:center;gap:.9vw;background:var(--card);color:var(--ink);border:.2vh solid var(--line);border-left:.6vh solid var(--gold);
- border-radius:1.2vh;padding:1.1vh 1.6vw 1.1vh 1.2vw;font-size:2.1vh;font-weight:600;line-height:1.2;animation:fade 1s .6s both}
+ border-radius:1.2vh;padding:1.1vh 1.6vw 1.1vh 1.2vw;font-size:2.1vh;font-weight:600;line-height:1.2}
 .notice b{display:block;font-size:2.8vh;font-weight:800;color:var(--navy)}
 .notice span{white-space:nowrap}
 .notice svg{flex:none;width:3.8vh;height:3.8vh;color:var(--gold)}
@@ -42,13 +40,9 @@ header{display:flex;align-items:center;gap:1.6vw;padding-bottom:1.8vh;border-bot
 /* ---------- Teachers: a white card for each part of the building ---------- */
 .parts{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);gap:1.4vw}
 .part{position:relative;background:var(--card);border:.2vh solid var(--line);border-top:0;border-radius:1.4vh;display:flex;flex-direction:column;overflow:hidden;
- box-shadow:0 .4vh 1.6vh rgba(60,50,20,.07);animation:rise .9s both cubic-bezier(.2,.8,.2,1)}
-.part:nth-child(2){animation-delay:.08s}.part:nth-child(3){animation-delay:.16s}.part:nth-child(4){animation-delay:.24s}
-/* The gold rule along the top of each card, with a glint that runs along it now and then, one card after another. */
+ box-shadow:0 .4vh 1.6vh rgba(60,50,20,.07)}
+/* The gold rule along the top of each card. */
 .part:before{content:"";position:absolute;left:0;right:0;top:0;height:.6vh;background:var(--gold)}
-.part:after{content:"";position:absolute;top:0;left:0;height:.6vh;width:30%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);transform:translateX(-110%);animation:glint 10s ease-in-out infinite}
-.part:nth-child(2):after{animation-delay:.6s}.part:nth-child(3):after{animation-delay:1.2s}.part:nth-child(4):after{animation-delay:1.8s}
-@keyframes glint{0%,75%{transform:translateX(-110%)}95%,100%{transform:translateX(360%)}}
 .part h3{flex:none;margin:0;min-height:11vh;padding:2vh 1.2vw 1.5vh;display:flex;align-items:center;gap:.9vw;line-height:1.1;color:var(--navy);border-bottom:.2vh solid var(--line)}
 .part h3 svg{flex:none;width:4.6vh;height:4.6vh;color:var(--gold)}
 .part h3 b{display:block;font-size:3.6vh;font-weight:800}
@@ -65,9 +59,8 @@ header{display:flex;align-items:center;gap:1.6vw;padding-bottom:1.8vh;border-bot
 @keyframes tip{0%,45%{opacity:0;transform:translate(-.4vh,.4vh)}60%,85%{opacity:1;transform:none}100%{opacity:0;transform:translate(.3vh,-.3vh)}}
 .part h3 span span{display:block;font-size:2vh;font-weight:600;color:var(--mute);margin-top:.3vh;white-space:nowrap}
 .part ul{list-style:none;margin:0;padding:.4vh 0;flex:1;min-height:0;display:flex;flex-direction:column}
-.part li{flex:1 1 0;min-height:0;max-height:8.4vh;display:flex;align-items:center;gap:1vw;padding:0 1.2vw;border-top:.15vh solid #f0ebdd;animation:fade .7s both}
+.part li{flex:1 1 0;min-height:0;max-height:8.4vh;display:flex;align-items:center;gap:1vw;padding:0 1.2vw;border-top:.15vh solid #f0ebdd}
 .part li:first-child{border-top:0}
-{% for n in range(1, 8) %}.part li:nth-child({{ n }}){animation-delay:{{ "%.2f"|format(0.4 + n * 0.06) }}s}{% endfor %}
 .room{flex:none;min-width:7.2vh;padding:.7vh .6vw;border-radius:.9vh;background:var(--navy);color:#fff;text-align:center;font-size:2.6vh;font-weight:800;line-height:1.05}
 .room.long{font-size:1.8vh;max-width:7vw}
 .room small{display:block;font-size:1.45vh;font-weight:600;color:#c9d2dc;margin-top:.2vh}
@@ -77,7 +70,7 @@ header{display:flex;align-items:center;gap:1.6vw;padding-bottom:1.8vh;border-bot
 .away .room{background:#9aa1a8}
 .off{display:block;margin-top:.4vh;font-size:1.9vh;font-weight:700;font-style:italic;color:var(--away)}
 /* ---------- The bake sale: one small strip along the bottom ---------- */
-.bake{display:flex;align-items:center;gap:1.3vw;padding-top:1.6vh;border-top:.25vh solid var(--line);animation:fade 1s .8s both}
+.bake{display:flex;align-items:center;gap:1.3vw;padding-top:1.6vh;border-top:.25vh solid var(--line)}
 .bake h3{margin:0;flex:none;display:flex;align-items:center;gap:.7vw;font-size:2.4vh;font-weight:800;color:var(--navy);line-height:1.1}
 .bake h3 svg{width:3.6vh;height:3.6vh;color:var(--gold)}
 .bake h3 small{display:block;font-size:1.6vh;font-weight:600;color:var(--mute)}
