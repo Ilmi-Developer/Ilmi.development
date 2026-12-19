@@ -372,10 +372,13 @@ into pages that turn every 10 seconds ("Page 1 of 3"), and the slide stays up
 until every page has been shown. Names wrap rather than being cut off.
 
 **Parents' morning** (`/parents-morning`, `templates/parents_morning.html`, `parents_morning.py`) is a one-page
-presenter in the TV's olive and cream for the hall screen on a parents' morning: the class teachers (Ustadh or Ustadha)
-and their rooms, grouped by downstairs and upstairs with directions (go upstairs and turn left or right), and the bake
-sale prices in a small strip along the bottom. Any signed-in member of staff can open it (Presenter on the admin menu has
-a button). The rooms and prices are lists in `parents_morning.py`. F or a double-click for full screen.
+presenter for the hall screen on a parents' morning, on cream with white cards: the class teachers (Ustadh or Ustadha) and
+their rooms, grouped by downstairs and upstairs with directions (take the stairs behind you, then turn left or right at
+the top), a coral "Unfortunately not in today" tag on any teacher who is away, notices for parents (Term 1 reports by
+email) and the bake sale prices in a small strip along the bottom. To keep it lively, soft colour drifts behind the cards,
+a band of light crosses the header bars in turn and the icons bob; nothing that needs reading moves, and all of it stops
+for reduced motion. Any signed-in member of staff can open it (Presenter on the admin menu has a button). The rooms,
+absences, notices and prices are lists in `parents_morning.py`. F or a double-click for full screen.
 
 ## Design skills in this repository
 
