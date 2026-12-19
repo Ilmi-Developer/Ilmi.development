@@ -30,7 +30,7 @@ header{display:flex;align-items:center;gap:1.6vw;padding-bottom:1.8vh;border-bot
 .brand h1 b{display:grid;font-size:5.2vh;font-weight:800;line-height:1.05;color:var(--navy);text-transform:none;letter-spacing:-.015em}
 /* The heading takes turns: a welcome, then where to find the teachers. Both lines sit in the same place, so nothing
    around them moves. */
-.brand h1 b span{grid-area:1/1;white-space:nowrap;transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+.brand h1 b span{grid-area:1/1;white-space:nowrap;transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
 .brand h1 b span.hide{opacity:0;transform:translateY(1.2vh)}
 .spacer{flex:1}
 .notice{margin:0;display:flex;align-items:center;gap:.9vw;background:var(--card);color:var(--ink);border:.2vh solid var(--line);border-left:.6vh solid var(--gold);
@@ -66,20 +66,24 @@ header{display:flex;align-items:center;gap:1.6vw;padding-bottom:1.8vh;border-bot
 .away .room{background:#9aa1a8}
 .off{display:block;margin-top:.4vh;font-size:1.9vh;font-weight:700;font-style:italic;color:var(--away)}
 /* ---------- The bake sale: one small strip along the bottom ---------- */
-.bake{display:flex;align-items:center;gap:1.6vw;padding-top:1.6vh;border-top:.25vh solid var(--line);animation:fade 1s .8s both}
+.bake{display:flex;align-items:center;gap:1.3vw;padding-top:1.6vh;border-top:.25vh solid var(--line);animation:fade 1s .8s both}
 .bake h3{margin:0;flex:none;display:flex;align-items:center;gap:.7vw;font-size:2.4vh;font-weight:800;color:var(--navy);line-height:1.1}
 .bake h3 svg{width:3.6vh;height:3.6vh;color:var(--gold)}
 .bake h3 small{display:block;font-size:1.6vh;font-weight:600;color:var(--mute)}
-.bake ul{list-style:none;margin:0;padding:0;flex:1;display:flex;flex-wrap:wrap;gap:.8vh 1.8vw}
-.bake li{font-size:2vh;font-weight:600;color:var(--ink);white-space:nowrap}
+.bake ul{list-style:none;margin:0;padding:0;flex:1;display:flex;flex-wrap:wrap;gap:.8vh 1.2vw}
+.bake li{font-size:1.9vh;font-weight:600;color:var(--ink);white-space:nowrap}
 .bake li b{color:var(--navy);font-weight:800;margin-left:.4vw}
 .bake li small{font-size:1.6vh;color:var(--mute);font-weight:600;margin-left:.2vw}
+/* The senior staff in small print at the end of the strip. */
+.staff{flex:none;margin:0;padding-left:1.3vw;border-left:.25vh solid var(--line);display:grid;grid-template-columns:auto auto;gap:.2vh .8vw;font-size:1.6vh;line-height:1.25;color:var(--mute)}
+.staff dt{font-weight:600}
+.staff dd{margin:0;font-weight:800;color:var(--navy)}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important}}
 </style>
 </head>
 <body>
 <header>
-  <div class="brand"><span class="badge"><img src="/logo.png?v=4" alt="" width="80" height="80"></span><h1>{{ term }}<b id="say"><span>Welcome to Parents' Morning</span><span class="hide">Find your child's teacher here</span></b></h1></div>
+  <div class="brand"><span class="badge"><img src="/logo.png?v=4" alt="" width="80" height="80"></span><h1>{{ term }}<b id="say"><span>Welcome to Parents' Morning!</span><span class="hide">Find your child's teacher here</span></b></h1></div>
   <span class="spacer"></span>
   {% for notice in notices %}
   <p class="notice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span><b>{{ notice[0] }}</b>{{ notice[1] }}</span></p>
@@ -107,6 +111,9 @@ header{display:flex;align-items:center;gap:1.6vw;padding-bottom:1.8vh;border-bot
     <li>{{ name }}<b>{{ price }}</b>{% if per != "each" %}<small>{{ per }}</small>{% endif %}</li>
   {% endfor %}
   </ul>
+  <dl class="staff" aria-label="Senior staff">
+  {% for role, name in staff %}<dt>{{ role }}</dt><dd>{{ name }}</dd>{% endfor %}
+  </dl>
 </section>
 
 <script>
@@ -119,10 +126,10 @@ header{display:flex;align-items:center;gap:1.6vw;padding-bottom:1.8vh;border-bot
   document.addEventListener("mousemove",function(){document.body.classList.remove("idle");clearTimeout(idle);idle=setTimeout(function(){document.body.classList.add("idle")},3000)});
   function tick(){document.getElementById("clock").textContent=new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}
   tick();setInterval(tick,10000);
-  /* The heading changes every 6 seconds (not with reduced motion: then it stays on where to find the teachers). */
+  /* The heading changes every 3.5 seconds (not with reduced motion: then it stays on where to find the teachers). */
   var say=document.getElementById("say").children,on=0;
   if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){say[0].classList.add("hide");say[1].classList.remove("hide")}
-  else setInterval(function(){say[on].classList.add("hide");on=1-on;say[on].classList.remove("hide")},6000);
+  else setInterval(function(){say[on].classList.add("hide");on=1-on;say[on].classList.remove("hide")},3500);
 })();
 </script>
 </body>

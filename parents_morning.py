@@ -12,6 +12,13 @@ bp = Blueprint("parents_morning", __name__)
 # Shown above the heading.
 TERM = "Term 1"
 
+# The senior staff, in small print at the bottom of the page.
+STAFF = (
+    ("Head Teacher", "Ustadh Adam"),
+    ("Deputy Head Teacher", "Mawlana Zakariyya"),
+    ("Lead Admin", "Ustadh Dahyim"),
+)
+
 # The staircase parents take to go upstairs: the one behind them as they read the screen (there are others).
 STAIRS = "Take the stairs behind you"
 
@@ -70,4 +77,4 @@ BAKE_SALE = (
 def page():
     # server.py signs the visitor in first (this isn't a public path) and gives the page its script nonce.
     return render_template("parents_morning.html", term=TERM, rooms=ROOMS, bake_sale=BAKE_SALE, stairs=STAIRS,
-                           absent=ABSENT, notices=NOTICES)
+                           absent=ABSENT, notices=NOTICES, staff=STAFF)
