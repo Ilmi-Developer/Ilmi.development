@@ -69,6 +69,7 @@ header{display:flex;align-items:center;gap:1.6vw;padding-bottom:1.8vh;border-bot
 .away .who{color:var(--mute)}
 .away .room{background:#9aa1a8}
 .off{display:block;margin-top:.4vh;font-size:1.9vh;font-weight:700;font-style:italic;color:var(--away)}
+.off[hidden]{display:none}
 /* ---------- The bake sale: one small strip along the bottom ---------- */
 .bake{display:flex;align-items:center;gap:1.3vw;padding-top:1.6vh;border-top:.25vh solid var(--line)}
 .bake h3{margin:0;flex:none;display:flex;align-items:center;gap:.7vw;font-size:2.4vh;font-weight:800;color:var(--navy);line-height:1.1}
@@ -101,7 +102,7 @@ header{display:flex;align-items:center;gap:1.6vw;padding-bottom:1.8vh;border-bot
     <h3>{% if icon == 'stairs' %}<svg class="climb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="M3 20h4v-4h4v-4h4V8h4V4"/><path class="tip" d="m15 4h4v4"/></svg>{% else %}<svg class="go {{ icon }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{% if icon == 'left' %}<path d="M20 12H5m6-6-6 6 6 6"/>{% else %}<path d="M4 12h15m-6-6 6 6-6 6"/>{% endif %}</svg>{% endif %}<span><b>{{ floor }}</b>{% for way in ways %}<span>{{ way }}</span>{% endfor %}</span></h3>
     <ul>
     {% for room, extra, teacher in list %}
-      <li{% if teacher in absent %} class="away"{% endif %}><span class="room{% if room|length > 4 %} long{% endif %}">{{ room }}{% if extra %}<small>{{ extra }}</small>{% endif %}</span><span class="who{% if teacher|length > 20 %} long{% endif %}">{{ teacher }}{% if teacher in absent %}<span class="off">Unfortunately not in today</span>{% endif %}</span></li>
+      <li{% if teacher in away %} class="away"{% elif teacher in later %} data-from="{{ later[teacher][0] }}"{% endif %}><span class="room{% if room|length > 4 %} long{% endif %}">{{ room }}{% if extra %}<small>{{ extra }}</small>{% endif %}</span><span class="who{% if teacher|length > 20 %} long{% endif %}">{{ teacher }}{% if teacher in away %}<span class="off">{{ away[teacher] }}</span>{% elif teacher in later %}<span class="off" hidden>{{ later[teacher][1] }}</span>{% endif %}</span></li>
     {% endfor %}
     </ul>
   </article>
@@ -128,7 +129,10 @@ header{display:flex;align-items:center;gap:1.6vw;padding-bottom:1.8vh;border-bot
   document.addEventListener("keydown",function(e){if(e.key==="f"||e.key==="F")full()});
   document.addEventListener("dblclick",full);
   document.addEventListener("mousemove",function(){document.body.classList.remove("idle");clearTimeout(idle);idle=setTimeout(function(){document.body.classList.add("idle")},3000)});
-  function tick(){document.getElementById("clock").textContent=new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}
+  /* A teacher due to be away from a set time later today: their row changes on the screen at that time. */
+  function due(){Array.prototype.forEach.call(document.querySelectorAll("li[data-from]"),function(li){
+    if(Date.now()>=+li.getAttribute("data-from")){li.removeAttribute("data-from");li.classList.add("away");li.querySelector(".off").hidden=false}})}
+  function tick(){document.getElementById("clock").textContent=new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});due()}
   tick();setInterval(tick,10000);
   /* The heading changes every 3.5 seconds (not with reduced motion: then it stays on where to find the teachers). */
   var say=document.getElementById("say").children,on=0;

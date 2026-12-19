@@ -5,6 +5,9 @@ in today, notices for parents, and the bake sale's prices in a small strip along
 it shows no student's details. Any signed-in member of staff can open it at /parents-morning (from Presenter on the admin menu); the figures are kept here, so changing a room
 or a price is a change to the lists below.
 """
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
 from flask import Blueprint, render_template
 
 bp = Blueprint("parents_morning", __name__)
@@ -19,8 +22,14 @@ STAFF = (
     ("Lead Admin", "Ustadh Dahyim"),
 )
 
-# Teachers who aren't in today: their row says so.
-ABSENT = {"Ustadh Ajmal"}
+LONDON = ZoneInfo("Europe/London")
+
+# Teachers who aren't in: their row is greyed out with this line under the name, from the given time (UK time) or, with
+# no time, all day. A row due to change later today changes on the open screen at that time, without a reload.
+ABSENT = {
+    "Ustadh Ajmal": (None, "Unfortunately not in today"),
+    "Ustadha Sumayyah": (datetime(2026, 12, 20, 11, 0, tzinfo=LONDON), "Unavailable for the rest of the morning"),
+}
 
 # Notices along the top of the page: the headline, then the rest.
 NOTICES = (("Term 1 reports", "will be shared via email"),)
@@ -76,5 +85,13 @@ BAKE_SALE = (
 @bp.get("/parents-morning")
 def page():
     # server.py signs the visitor in first (this isn't a public path) and gives the page its script nonce.
+    t = now()
+    away = {who: line for who, (start, line) in ABSENT.items() if start is None or start <= t}
+    later = {who: (int(start.timestamp() * 1000), line) for who, (start, line) in ABSENT.items()
+             if start is not None and start > t}
     return render_template("parents_morning.html", term=TERM, rooms=ROOMS, bake_sale=BAKE_SALE,
-                           absent=ABSENT, notices=NOTICES, staff=STAFF)
+                           away=away, later=later, notices=NOTICES, staff=STAFF)
+
+
+def now():
+    return datetime.now(LONDON)

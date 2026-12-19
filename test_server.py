@@ -35,6 +35,7 @@ import assistant
 import auth
 import emails
 import memo_import
+import parents_morning  # noqa: F401 (patched by name)
 import reports
 import helpdesk
 import server
@@ -1668,6 +1669,18 @@ class DashboardTests:
         self.assertNotIn("2026/27", html)
         self.assertNotIn("Qari Zayd", html)
         self.assertEqual(html.count("Unfortunately not in today"), 1)  # Ustadh Ajmal only
+        # Ustadha Sumayyah is away from 11:00 on 20 December: before then her row only carries the time it changes.
+        before = datetime(2026, 12, 20, 10, 59, tzinfo=auth.LONDON)
+        with patch("parents_morning.now", return_value=before):
+            html = self.client.get("/parents-morning").get_data(as_text=True)
+        row = re.search(r'<li([^>]*)>(?:(?!</li>).)*Ustadha Sumayyah(?:(?!</li>).)*</li>', html, re.S)
+        self.assertIn('data-from="%d"' % (datetime(2026, 12, 20, 11, tzinfo=auth.LONDON).timestamp() * 1000), row.group(1))
+        self.assertIn('<span class="off" hidden>Unavailable for the rest of the morning</span>', row.group(0))
+        with patch("parents_morning.now", return_value=before.replace(hour=11, minute=0)):
+            html = self.client.get("/parents-morning").get_data(as_text=True)
+        row = re.search(r'<li([^>]*)>(?:(?!</li>).)*Ustadha Sumayyah(?:(?!</li>).)*</li>', html, re.S)
+        self.assertEqual(row.group(1), ' class="away"')
+        self.assertIn('<span class="off">Unavailable for the rest of the morning</span>', row.group(0))
         self.assertNotRegex(html, r"\b(?:Br|Sr) ")
         self.assertIn('href="/parents-morning"', self.client.get("/admin/tv").get_data(as_text=True))
         self.add_user("t@example.com", classes=[])
