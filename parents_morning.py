@@ -9,6 +9,9 @@ from flask import Blueprint, render_template
 
 bp = Blueprint("parents_morning", __name__)
 
+# Shown above the heading.
+TERM = "Term 1"
+
 # The staircase parents take to go upstairs: the one behind them as they read the screen (there are others).
 STAIRS = "Take the stairs behind you"
 
@@ -66,5 +69,5 @@ BAKE_SALE = (
 @bp.get("/parents-morning")
 def page():
     # server.py signs the visitor in first (this isn't a public path) and gives the page its script nonce.
-    return render_template("parents_morning.html", rooms=ROOMS, bake_sale=BAKE_SALE, stairs=STAIRS,
+    return render_template("parents_morning.html", term=TERM, rooms=ROOMS, bake_sale=BAKE_SALE, stairs=STAIRS,
                            absent=ABSENT, notices=NOTICES)

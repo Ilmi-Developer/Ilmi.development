@@ -10,8 +10,8 @@
 @font-face{font-family:"Atkinson Next";src:url(/fonts/atkinson-next-latin.woff2) format("woff2");font-weight:200 800;font-display:swap}
 /* The Parents' morning presenter: one page for the hall screen, read from across the room. Kept quiet and
    professional: cream paper, white cards, deep navy type and one muted gold accent. The teachers fill it, notices sit at
-   the top and the bake sale is a small strip along the bottom. Movement is small: the cards settle in when the page
-   opens, and a glint runs along each card's gold rule now and then; nothing that needs reading moves. Sized in vh for a
+   the top and the bake sale is a small strip along the bottom. The heading takes turns between a welcome and where to find
+   the teachers. Otherwise movement is small: the cards settle in when the page opens, and a glint runs along each card's gold rule now and then; nothing that needs reading moves. Sized in vh for a
    16:9 screen. */
 :root{--paper:#f7f3e8;--card:#fff;--navy:#1f2d3d;--ink:#1f2933;--mute:#6b6658;--line:#e6dfcc;--gold:#b08a3e;--gold2:#e9dcb8;--away:#9b3b30;color-scheme:light}
 *{box-sizing:border-box}
@@ -27,7 +27,11 @@ header{display:flex;align-items:center;gap:1.6vw;padding-bottom:1.8vh;border-bot
 .badge{width:6.4vh;height:6.4vh;border-radius:50%;background:var(--card);border:.2vh solid var(--line);display:grid;place-items:center}
 .badge img{width:5.4vh;height:5.4vh}
 .brand h1{margin:0;font-size:2.2vh;font-weight:700;line-height:1.2;color:var(--mute);text-transform:uppercase;letter-spacing:.12em}
-.brand h1 b{display:block;font-size:5.2vh;font-weight:800;line-height:1.05;color:var(--navy);text-transform:none;letter-spacing:-.015em}
+.brand h1 b{display:grid;font-size:5.2vh;font-weight:800;line-height:1.05;color:var(--navy);text-transform:none;letter-spacing:-.015em}
+/* The heading takes turns: a welcome, then where to find the teachers. Both lines sit in the same place, so nothing
+   around them moves. */
+.brand h1 b span{grid-area:1/1;white-space:nowrap;transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+.brand h1 b span.hide{opacity:0;transform:translateY(1.2vh)}
 .spacer{flex:1}
 .notice{margin:0;display:flex;align-items:center;gap:.9vw;background:var(--card);color:var(--ink);border:.2vh solid var(--line);border-left:.6vh solid var(--gold);
  border-radius:1.2vh;padding:1.1vh 1.6vw 1.1vh 1.2vw;font-size:2.1vh;font-weight:600;line-height:1.2;animation:fade 1s .6s both}
@@ -75,7 +79,7 @@ header{display:flex;align-items:center;gap:1.6vw;padding-bottom:1.8vh;border-bot
 </head>
 <body>
 <header>
-  <div class="brand"><span class="badge"><img src="/logo.png?v=4" alt="" width="80" height="80"></span><h1>Parents' morning<b>Find your child's teacher</b></h1></div>
+  <div class="brand"><span class="badge"><img src="/logo.png?v=4" alt="" width="80" height="80"></span><h1>{{ term }}<b id="say"><span>Welcome to Parents' Morning</span><span class="hide">Find your child's teacher here</span></b></h1></div>
   <span class="spacer"></span>
   {% for notice in notices %}
   <p class="notice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span><b>{{ notice[0] }}</b>{{ notice[1] }}</span></p>
@@ -115,6 +119,10 @@ header{display:flex;align-items:center;gap:1.6vw;padding-bottom:1.8vh;border-bot
   document.addEventListener("mousemove",function(){document.body.classList.remove("idle");clearTimeout(idle);idle=setTimeout(function(){document.body.classList.add("idle")},3000)});
   function tick(){document.getElementById("clock").textContent=new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}
   tick();setInterval(tick,10000);
+  /* The heading changes every 6 seconds (not with reduced motion: then it stays on where to find the teachers). */
+  var say=document.getElementById("say").children,on=0;
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){say[0].classList.add("hide");say[1].classList.remove("hide")}
+  else setInterval(function(){say[on].classList.add("hide");on=1-on;say[on].classList.remove("hide")},6000);
 })();
 </script>
 </body>
