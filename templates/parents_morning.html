@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" href="/favicon.png?v=4">
+<title>Ilmi · Parents' morning</title>
+<style>
+@font-face{font-family:"Atkinson Next";src:url(/fonts/atkinson-next-latin.woff2) format("woff2");font-weight:200 800;font-display:swap}
+/* The Parents' morning presenter: one page for the hall screen, read from across the room. Kept quiet and
+   professional: cream paper, white cards, deep navy type and one muted gold accent. The teachers fill it, notices sit at
+   the top and the bake sale is a small strip along the bottom. The heading takes turns between a welcome and where to find
+   the teachers. Otherwise the only movement is in the direction icons; nothing that needs reading moves. Sized in vh
+   for a 16:9 screen. */
+:root{--paper:#f7f3e8;--card:#fff;--navy:#1f2d3d;--ink:#1f2933;--mute:#6b6658;--line:#e6dfcc;--gold:#b08a3e;--gold2:#e9dcb8;--away:#9b3b30;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;color:var(--ink);font-family:"Atkinson Next",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+html{background:var(--paper)}
+body{display:flex;flex-direction:column;padding:2.6vh 2.6vw 2.6vh;gap:2vh}
+body.idle{cursor:none}
+/* ---------- Header ---------- */
+header{display:flex;align-items:center;gap:1.6vw;padding-bottom:1.8vh;border-bottom:.25vh solid var(--line)}
+.brand{flex:none;display:flex;align-items:center;gap:1vw}
+.badge{width:6.4vh;height:6.4vh;border-radius:50%;background:var(--card);border:.2vh solid var(--line);display:grid;place-items:center}
+.badge img{width:5.4vh;height:5.4vh}
+.brand h1{margin:0;font-size:2.2vh;font-weight:700;line-height:1.2;color:var(--mute);text-transform:uppercase;letter-spacing:.12em}
+.brand h1 b{display:grid;font-size:5.2vh;font-weight:800;line-height:1.05;color:var(--navy);text-transform:none;letter-spacing:-.015em}
+/* The heading takes turns: a welcome, then where to find the teachers. Both lines sit in the same place, so nothing
+   around them moves. */
+.brand h1 b span{grid-area:1/1;white-space:nowrap;transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+.brand h1 b span.hide{opacity:0;transform:translateY(1.2vh)}
+.spacer{flex:1}
+.notice{margin:0;display:flex;align-items:center;gap:.9vw;background:var(--card);color:var(--ink);border:.2vh solid var(--line);border-left:.6vh solid var(--gold);
+ border-radius:1.2vh;padding:1.1vh 1.6vw 1.1vh 1.2vw;font-size:2.1vh;font-weight:600;line-height:1.2}
+.notice b{display:block;font-size:2.8vh;font-weight:800;color:var(--navy)}
+.notice span{white-space:nowrap}
+.notice svg{flex:none;width:3.8vh;height:3.8vh;color:var(--gold)}
+.clock{flex:none;font-size:4.4vh;font-weight:800;color:var(--navy);padding-left:1.6vw;border-left:.25vh solid var(--line)}
+/* ---------- Teachers: a white card for each part of the building ---------- */
+.parts{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);gap:1.4vw}
+.part{position:relative;background:var(--card);border:.2vh solid var(--line);border-top:0;border-radius:1.4vh;display:flex;flex-direction:column;overflow:hidden;
+ box-shadow:0 .4vh 1.6vh rgba(60,50,20,.07)}
+/* The gold rule along the top of each card. */
+.part:before{content:"";position:absolute;left:0;right:0;top:0;height:.6vh;background:var(--gold)}
+.part h3{flex:none;margin:0;min-height:11vh;padding:2vh 1.2vw 1.5vh;display:flex;align-items:center;gap:.9vw;line-height:1.1;color:var(--navy);border-bottom:.2vh solid var(--line)}
+.part h3 svg{flex:none;width:4.6vh;height:4.6vh;color:var(--gold)}
+.part h3 b{display:block;font-size:3.6vh;font-weight:800}
+/* The icons point the way: the downstairs arrows nudge towards their corridor, and the stairs draw themselves from the
+   bottom step up and rise a little, as if climbing. With reduced motion they simply stand still, fully drawn. */
+.go.left{animation:nudgeL 1.6s ease-in-out infinite}
+.go.right{animation:nudgeR 1.6s ease-in-out infinite}
+@keyframes nudgeL{50%{transform:translateX(-.9vh)}}
+@keyframes nudgeR{50%{transform:translateX(.9vh)}}
+.climb{overflow:visible}
+.climb path:first-child{stroke-dasharray:1;stroke-dashoffset:0;animation:steps 2.8s ease-in-out infinite}
+.climb .tip{animation:tip 2.8s ease-in-out infinite}
+@keyframes steps{0%{stroke-dashoffset:1;transform:translateY(.6vh)}55%{stroke-dashoffset:0;transform:none}85%{stroke-dashoffset:0;opacity:1;transform:translateY(-.4vh)}100%{stroke-dashoffset:0;opacity:0;transform:translateY(-.6vh)}}
+@keyframes tip{0%,45%{opacity:0;transform:translate(-.4vh,.4vh)}60%,85%{opacity:1;transform:none}100%{opacity:0;transform:translate(.3vh,-.3vh)}}
+.part h3 span span{display:block;font-size:2vh;font-weight:600;color:var(--mute);margin-top:.3vh;white-space:nowrap}
+.part ul{list-style:none;margin:0;padding:.4vh 0;flex:1;min-height:0;display:flex;flex-direction:column}
+.part li{flex:1 1 0;min-height:0;max-height:8.4vh;display:flex;align-items:center;gap:1vw;padding:0 1.2vw;border-top:.15vh solid #f0ebdd}
+.part li:first-child{border-top:0}
+.room{flex:none;min-width:7.2vh;padding:.7vh .6vw;border-radius:.9vh;background:var(--navy);color:#fff;text-align:center;font-size:2.6vh;font-weight:800;line-height:1.05}
+.room.long{font-size:1.8vh;max-width:7vw}
+.room small{display:block;font-size:1.45vh;font-weight:600;color:#c9d2dc;margin-top:.2vh}
+.who{font-size:2.9vh;font-weight:700;line-height:1.12;overflow-wrap:anywhere}
+.who.long{font-size:2.4vh}
+.away .who{color:var(--mute)}
+.away .room{background:#9aa1a8}
+.off{display:block;margin-top:.4vh;font-size:1.9vh;font-weight:700;font-style:italic;color:var(--away)}
+.off[hidden]{display:none}
+/* ---------- The bake sale: one small strip along the bottom ---------- */
+.bake{display:flex;align-items:center;gap:1.3vw;padding-top:1.6vh;border-top:.25vh solid var(--line)}
+.bake h3{margin:0;flex:none;display:flex;align-items:center;gap:.7vw;font-size:2.4vh;font-weight:800;color:var(--navy);line-height:1.1}
+.bake h3 svg{width:3.6vh;height:3.6vh;color:var(--gold)}
+.bake h3 small{display:block;font-size:1.6vh;font-weight:600;color:var(--mute)}
+.bake ul{list-style:none;margin:0;padding:0;flex:1;display:flex;flex-wrap:wrap;gap:.8vh 1.2vw}
+.bake li{font-size:1.9vh;font-weight:600;color:var(--ink);white-space:nowrap}
+.bake li b{color:var(--navy);font-weight:800;margin-left:.4vw}
+.bake li small{font-size:1.6vh;color:var(--mute);font-weight:600;margin-left:.2vw}
+/* The senior staff in small print at the end of the strip. */
+.staff{flex:none;margin:0;padding-left:1.3vw;border-left:.25vh solid var(--line);display:grid;grid-template-columns:auto auto;gap:.2vh .8vw;font-size:1.6vh;line-height:1.25;color:var(--mute)}
+.staff dt{font-weight:600}
+.staff dd{margin:0;font-weight:800;color:var(--navy)}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="badge"><img src="/logo.png?v=4" alt="" width="80" height="80"></span><h1>{{ term }}<b id="say"><span>Welcome to Parents' Morning!</span><span class="hide">Find your child's teacher here</span></b></h1></div>
+  <span class="spacer"></span>
+  {% for notice in notices %}
+  <p class="notice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span><b>{{ notice[0] }}</b>{{ notice[1] }}</span></p>
+  {% endfor %}
+  <div class="clock" id="clock" aria-hidden="true"></div>
+</header>
+
+<main class="parts">
+{% for floor, icon, ways, list in rooms %}
+  <article class="part {{ 'up' if floor == 'Upstairs' else 'down' }}">
+    <h3>{% if icon == 'stairs' %}<svg class="climb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="M3 20h4v-4h4v-4h4V8h4V4"/><path class="tip" d="m15 4h4v4"/></svg>{% else %}<svg class="go {{ icon }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{% if icon == 'left' %}<path d="M20 12H5m6-6-6 6 6 6"/>{% else %}<path d="M4 12h15m-6-6 6 6-6 6"/>{% endif %}</svg>{% endif %}<span><b>{{ floor }}</b>{% for way in ways %}<span>{{ way }}</span>{% endfor %}</span></h3>
+    <ul>
+    {% for room, extra, teacher in list %}
+      <li{% if teacher in away %} class="away"{% elif teacher in later %} data-from="{{ later[teacher][0] }}"{% endif %}><span class="room{% if room|length > 4 %} long{% endif %}">{{ room }}{% if extra %}<small>{{ extra }}</small>{% endif %}</span><span class="who{% if teacher|length > 20 %} long{% endif %}">{{ teacher }}{% if teacher in away %}<span class="off">{{ away[teacher] }}</span>{% elif teacher in later %}<span class="off" hidden>{{ later[teacher][1] }}</span>{% endif %}</span></li>
+    {% endfor %}
+    </ul>
+  </article>
+{% endfor %}
+</main>
+
+<section class="bake" aria-label="Bake sale prices">
+  <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11h14l-1.6 9H6.6z"/><path d="M6 11a3 3 0 0 1 2-5.5A4 4 0 0 1 16 5a3 3 0 0 1 2 6"/><path d="M10 11v9M14 11v9"/></svg><span>Bake sale<small>Cakes &amp; refreshments</small></span></h3>
+  <ul>
+  {% for name, price, per in bake_sale %}
+    <li>{{ name }}<b>{{ price }}</b>{% if per != "each" %}<small>{{ per }}</small>{% endif %}</li>
+  {% endfor %}
+  </ul>
+  <dl class="staff" aria-label="Senior staff">
+  {% for role, name in staff %}<dt>{{ role }}</dt><dd>{{ name }}</dd>{% endfor %}
+  </dl>
+</section>
+
+<script>
+(function(){
+  /* F or a double-click for full screen. The pointer hides when it stops moving. */
+  var idle=null;
+  function full(){if(document.fullscreenElement)document.exitFullscreen();else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen()}
+  document.addEventListener("keydown",function(e){if(e.key==="f"||e.key==="F")full()});
+  document.addEventListener("dblclick",full);
+  document.addEventListener("mousemove",function(){document.body.classList.remove("idle");clearTimeout(idle);idle=setTimeout(function(){document.body.classList.add("idle")},3000)});
+  /* A teacher due to be away from a set time later today: their row changes on the screen at that time. */
+  function due(){Array.prototype.forEach.call(document.querySelectorAll("li[data-from]"),function(li){
+    if(Date.now()>=+li.getAttribute("data-from")){li.removeAttribute("data-from");li.classList.add("away");li.querySelector(".off").hidden=false}})}
+  function tick(){document.getElementById("clock").textContent=new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});due()}
+  tick();setInterval(tick,10000);
+  /* The heading changes every 3.5 seconds (not with reduced motion: then it stays on where to find the teachers). */
+  var say=document.getElementById("say").children,on=0;
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){say[0].classList.add("hide");say[1].classList.remove("hide")}
+  else setInterval(function(){say[on].classList.add("hide");on=1-on;say[on].classList.remove("hide")},3500);
+})();
+</script>
+</body>
+</html>

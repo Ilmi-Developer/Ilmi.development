@@ -38,6 +38,7 @@ import set_houses
 import site_settings
 import export
 import house_extra
+import parents_morning
 import quran_coins
 import reports
 import memo_import
@@ -423,6 +424,7 @@ def create_app(test_config=None):
     app.register_blueprint(schools.bp)
     app.register_blueprint(finance.bp)
     app.register_blueprint(tv.bp)
+    app.register_blueprint(parents_morning.bp)
     app.register_blueprint(cleanup.bp)
     app.register_blueprint(set_houses.bp)
     app.register_blueprint(export.bp)
@@ -525,7 +527,7 @@ def create_app(test_config=None):
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "same-origin"
-        dashboard = request.path in ("/", "/tv") or (request.path.startswith(("/tv/", "/present/"))
+        dashboard = request.path in ("/", "/tv", "/parents-morning") or (request.path.startswith(("/tv/", "/present/"))
                                                         and response.mimetype == "text/html" and response.status_code == 200)
         if dashboard:
             nonce = secrets.token_urlsafe(16)

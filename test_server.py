@@ -35,6 +35,7 @@ import assistant
 import auth
 import emails
 import memo_import
+import parents_morning  # noqa: F401 (patched by name)
 import reports
 import helpdesk
 import server
@@ -1651,6 +1652,39 @@ class DashboardTests:
         with self.app.config["DB"].transaction() as tx:
             tx.execute("DELETE FROM classroom_members WHERE class_id = 'yr3-a'")
         self.assertEqual(tab.get(link + "/data", headers={"X-View": key}).status_code, 410)
+
+    def test_parents_morning_presenter(self):
+        self.assertEqual(self.app.test_client().get("/parents-morning").status_code, 302)  # staff only
+        page = self.client.get("/parents-morning")
+        self.assertEqual(page.status_code, 200)
+        self.assertIn("script-src 'self' 'nonce-", page.headers["Content-Security-Policy"])
+        html = page.get_data(as_text=True)
+        for text in ("Welcome to Parents' Morning!", "Head Teacher", "Ustadh Adam", "Deputy Head Teacher", "Mawlana Zakariyya",
+                     "Lead Admin", "Ustadh Dahyim", "Find your child's teacher here", "Term 1", "Downstairs", "to your right", "to your left", "Take the stairs behind you", "then turn left at the top",
+                     "Ustadh Ajmal", "Unfortunately not in today", "Term 1 reports", "will be shared via email", "Small ICT Room",
+                     "Ustadha Ikra", "Ustadha Kawthar &amp; Ustadha Samira", "Conference Room", "Victoria Sponge", "£1.50",
+                     "per slice"):
+            self.assertIn(text, html)
+        self.assertNotIn("Wing", html)
+        self.assertNotIn("2026/27", html)
+        self.assertNotIn("Qari Zayd", html)
+        self.assertEqual(html.count("Unfortunately not in today"), 1)  # Ustadh Ajmal only
+        # Ustadha Sumayyah is away from 11:00 on 20 December: before then her row only carries the time it changes.
+        before = datetime(2026, 12, 20, 10, 59, tzinfo=auth.LONDON)
+        with patch("parents_morning.now", return_value=before):
+            html = self.client.get("/parents-morning").get_data(as_text=True)
+        row = re.search(r'<li([^>]*)>(?:(?!</li>).)*Ustadha Sumayyah(?:(?!</li>).)*</li>', html, re.S)
+        self.assertIn('data-from="%d"' % (datetime(2026, 12, 20, 11, tzinfo=auth.LONDON).timestamp() * 1000), row.group(1))
+        self.assertIn('<span class="off" hidden>Unavailable for the rest of the morning</span>', row.group(0))
+        with patch("parents_morning.now", return_value=before.replace(hour=11, minute=0)):
+            html = self.client.get("/parents-morning").get_data(as_text=True)
+        row = re.search(r'<li([^>]*)>(?:(?!</li>).)*Ustadha Sumayyah(?:(?!</li>).)*</li>', html, re.S)
+        self.assertEqual(row.group(1), ' class="away"')
+        self.assertIn('<span class="off">Unavailable for the rest of the morning</span>', row.group(0))
+        self.assertNotRegex(html, r"\b(?:Br|Sr) ")
+        self.assertIn('href="/parents-morning"', self.client.get("/admin/tv").get_data(as_text=True))
+        self.add_user("t@example.com", classes=[])
+        self.assertEqual(self.sign_in("t@example.com", "teacher-password-1").get("/parents-morning").status_code, 200)
 
     def test_tv_screen_links(self):
         student = self.tv_student("Aisha Khan", house="Makkah", tg=[1])
