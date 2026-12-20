@@ -1660,7 +1660,7 @@ class DashboardTests:
         self.assertIn("script-src 'self' 'nonce-", page.headers["Content-Security-Policy"])
         html = page.get_data(as_text=True)
         for text in ("Welcome to Parents' Morning!", "Head Teacher", "Ustadh Adam", "Deputy Head Teacher", "Mawlana Zakariyya",
-                     "Lead Admin", "Ustadh Dahyim", "Find your child's teacher here", "Term 1", "Downstairs", "to your right", "to your left", "Take the stairs behind you", "then turn left at the top",
+                     "Lead Admin", "Ustadh Dahyim", "Find your child's teacher here", "Term 1", "Downstairs", "Corridor to your right", "Corridor to your left", "Take the stairs behind you", "then turn left at the top",
                      "Ustadh Ajmal", "Unfortunately not in today", "Term 1 reports", "will be shared via email", "Small ICT Room",
                      "Ustadha Ikra", "Ustadha Kawthar &amp; Ustadha Samira", "Conference Room", "Victoria Sponge", "£1.50",
                      "per slice"):
@@ -1668,6 +1668,8 @@ class DashboardTests:
         self.assertNotIn("Wing", html)
         self.assertNotIn("2026/27", html)
         self.assertNotIn("Qari Zayd", html)
+        self.assertNotIn("Staff room corridor", html)
+        self.assertNotIn("Exit corridor", html)
         self.assertEqual(html.count("Unfortunately not in today"), 1)  # Ustadh Ajmal only
         # Ustadha Sumayyah is away from 11:00 on 20 December: before then her row only carries the time it changes.
         before = datetime(2026, 12, 20, 10, 59, tzinfo=auth.LONDON)

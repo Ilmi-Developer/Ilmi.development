@@ -374,15 +374,15 @@ until every page has been shown. Names wrap rather than being cut off.
 **Parents' morning** (`/parents-morning`, `templates/parents_morning.html`, `parents_morning.py`) is a one-page
 presenter for the hall screen on a parents' morning, kept quiet and professional: cream paper, white cards, deep navy
 type and one muted gold accent. It shows the class teachers (Ustadh or Ustadha) and their rooms, grouped by downstairs
-and upstairs with directions (the staff room corridor to your left and the exit corridor to your right, each with an
-arrow that nudges that way; upstairs, take the stairs behind you, then turn left or right at the top, beside a stairs
-icon that draws itself climbing), a greyed-out row with a line under the name for any teacher who is away
-("Unfortunately not in today"), from a set time if need be ("Unavailable for the rest of the morning" from 11:00; the
-open screen changes at that time without a reload), notices for parents (Term 1 reports shared via email) and the bake
-sale prices in a small strip along the bottom, ending with the senior staff (Head Teacher, Deputy and Lead Admin) in
-small print. The heading takes turns every 3.5 seconds between "Welcome to Parents' Morning!" and "Find your child's
-teacher here", under "Term 1". There is no start-up animation; the only other movement is in the direction icons,
-nothing that needs reading moves, and it all stops for reduced motion. Any signed-in member of staff can open it
+and upstairs with directions ("Corridor to your left" and "Corridor to your right", a little larger than the upstairs
+lines, each with an arrow that nudges that way; upstairs, take the stairs behind you, then turn left or right at the
+top, beside a stairs icon that draws itself climbing), a greyed-out row with a line under the name for any teacher who
+is away ("Unfortunately not in today"), from a set time if need be ("Unavailable for the rest of the morning" from
+11:00; the open screen changes at that time without a reload), notices for parents (Term 1 reports shared via email) and
+the bake sale prices in a small strip along the bottom, ending with the senior staff (Head Teacher, Deputy and Lead
+Admin) in small print. The heading takes turns every 3.5 seconds between "Welcome to Parents' Morning!" and "Find your
+child's teacher here", under "Term 1". There is no start-up animation; the only other movement is in the direction
+icons, nothing that needs reading moves, and it all stops for reduced motion. Any signed-in member of staff can open it
 (Presenter on the admin menu has a button). The rooms, absences, notices, staff and prices are lists in
 `parents_morning.py`. F or a double-click for full screen.
 
