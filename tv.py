@@ -17,6 +17,7 @@ from flask import Blueprint, Response, abort, g, jsonify, redirect, request
 
 import auth
 import house_extra
+import parents_morning
 import schools
 
 ROOT = Path(__file__).resolve().parent
@@ -575,7 +576,7 @@ def screens_page(status=200, **context):
             "LEFT JOIN users u ON u.id = s.created_by WHERE s.revoked_at IS NULL ORDER BY s.created_at").fetchall()]
     for s in screens:
         s["windows"] = settings_of(s)
-    return auth.page("admin_tv.html", status, screens=screens, **context)
+    return auth.page("admin_tv.html", status, screens=screens, parents_links=parents_morning.links(), **context)
 
 
 @bp.get("/admin/tv")

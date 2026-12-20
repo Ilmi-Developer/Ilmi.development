@@ -546,11 +546,25 @@ def _c1_schools(db, postgres):
         school_id BIGINT NOT NULL)""")
 
 
+def _m26_parents_links(db, postgres):
+    t = _types(postgres)
+    # Short links to the Parents' morning page (see parents_morning.py): /pm/<school>.<8 characters>. They open the page
+    # without signing in until an admin turns them off. The token is stored only as a SHA-256 hash.
+    db.execute(f"""CREATE TABLE parents_links (
+        id {t['id']},
+        name TEXT NOT NULL,
+        token_hash TEXT NOT NULL UNIQUE,
+        created_by {t['ref']} REFERENCES users (id) ON DELETE SET NULL,
+        created_at BIGINT NOT NULL,
+        last_seen_at BIGINT,
+        revoked_at BIGINT)""")
+
+
 MIGRATIONS = [_m1_classrooms, _m2_accounts, _m3_tv_screens, _m4_tv_settings, _m5_house_points, _m6_help_requests,
               _m7_avatars, _m8_tutorial, _m9_tutorial_again, _m10_board_links, _m11_login_codes, _m12_stay_signed_in,
               _m13_presenter_shares, _m14_presenter_links, _m15_trusted_devices, _m16_head_teachers, _m17_dark_mode,
               _m18_assistant, _m19_assistant_tokens, _m20_themes, _m21_site_settings, _m22_schools, _m23_finance,
-              _m24_finance_books, _m25_report_emails]
+              _m24_finance_books, _m25_report_emails, _m26_parents_links]
 # Run after MIGRATIONS on the control database only, and recorded in its `control_migrations`.
 CONTROL_MIGRATIONS = [_c1_schools]
 SCHEMA = re.compile(r"[a-z_][a-z0-9_]{0,62}")

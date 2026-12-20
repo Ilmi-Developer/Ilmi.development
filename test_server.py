@@ -1688,6 +1688,43 @@ class DashboardTests:
         self.add_user("t@example.com", classes=[])
         self.assertEqual(self.sign_in("t@example.com", "teacher-password-1").get("/parents-morning").status_code, 200)
 
+    def test_parents_morning_short_links(self):
+        page = self.client.get("/admin/tv")
+        made = self.client.post("/admin/parents-morning/new", data={"csrf": csrf_of(page), "name": "Hall screen"})
+        self.assertEqual(made.status_code, 200)
+        link = re.search(r'value="(https?://[^"]+/pm/[^"]+)" aria-label="Parents', made.get_data(as_text=True)).group(1)
+        path = "/pm/" + link.rsplit("/pm/", 1)[1]
+        self.assertRegex(path, r"^/pm/1\.[\w-]{8}$")  # short: the school's number and 8 characters
+        with self.app.config["DB"].transaction() as tx:
+            row = tx.execute("SELECT id, token_hash FROM parents_links").fetchone()
+        self.assertNotIn(path[4:], row["token_hash"])  # stored only as a hash
+        # It opens the page signed out, with the page's script allowed and nothing else of the site.
+        anonymous = self.app.test_client()
+        opened = anonymous.get(path)
+        self.assertEqual(opened.status_code, 200)
+        self.assertIn("Find your child's teacher here", opened.get_data(as_text=True))
+        self.assertIn("script-src 'self' 'nonce-", opened.headers["Content-Security-Policy"])
+        self.assertEqual(anonymous.get("/parents-morning").status_code, 302)
+        self.assertEqual(anonymous.get("/").status_code, 302)
+        self.assertEqual(anonymous.get("/pm/1.wrongone").status_code, 404)
+        self.assertEqual(anonymous.get("/pm/" + "x" * 41).status_code, 404)
+        self.assertEqual(auth.hide_link_tokens(path), "/pm/[hidden]")
+        listed = self.client.get("/admin/tv").get_data(as_text=True)
+        self.assertIn("Hall screen", listed)
+        self.assertNotIn(path, listed)  # the link shows only once
+        # A teacher can't make or turn off links.
+        self.add_user("t@example.com", classes=[])
+        teacher = self.sign_in("t@example.com", "teacher-password-1")
+        self.assertNotEqual(teacher.post("/admin/parents-morning/new", data={"csrf": csrf_of(page)}).status_code, 200)
+        with self.app.config["DB"].transaction() as tx:
+            self.assertEqual(tx.execute("SELECT COUNT(*) AS n FROM parents_links").fetchone()["n"], 1)
+        # Turned off, it stops at once.
+        page = self.client.get("/admin/tv")
+        off = self.client.post(f"/admin/parents-morning/{row['id']}/off", data={"csrf": csrf_of(page)})
+        self.assertEqual(off.status_code, 200)
+        self.assertEqual(anonymous.get(path).status_code, 404)
+        self.assertNotIn("Hall screen</td>", self.client.get("/admin/tv").get_data(as_text=True))
+
     def test_tv_screen_links(self):
         student = self.tv_student("Aisha Khan", house="Makkah", tg=[1])
         self.assertEqual(self.write(state=dict(self.state, S=[student])).status_code, 200)

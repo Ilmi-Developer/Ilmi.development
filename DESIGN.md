@@ -383,8 +383,10 @@ the bake sale prices in a small strip along the bottom, ending with the senior s
 Admin) in small print. The heading takes turns every 3.5 seconds between "Welcome to Parents' Morning!" and "Find your
 child's teacher here", under "Term 1". There is no start-up animation; the only other movement is in the direction
 icons, nothing that needs reading moves, and it all stops for reduced motion. Any signed-in member of staff can open it
-(Presenter on the admin menu has a button). The rooms, absences, notices, staff and prices are lists in
-`parents_morning.py`. F or a double-click for full screen.
+(Presenter on the admin menu has a button). An admin can also make a short link on the Presenter page (/pm/<school>.<8
+characters>) that opens it without signing in, on the hall screen or a phone, until they turn it off; it shows once,
+like a TV screen's link. The rooms, absences, notices, staff and prices are lists in `parents_morning.py`. F or a
+double-click for full screen.
 
 ## Design skills in this repository
 

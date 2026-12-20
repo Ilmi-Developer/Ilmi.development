@@ -86,7 +86,8 @@ ACTIONS = {
     "user.reset_link": "Made a reset link", "user.invite_link": "Made a new invite", "user.disabled": "Turned off a user",
     "user.enabled": "Turned on a user", "class.saved": "Saved classroom", "class.deleted": "Deleted classroom",
     "class.restored": "Restored classroom", "tv.created": "Made a TV screen link",
-    "tv.revoked": "Turned off a TV screen link", "tv.settings": "Changed a TV screen's settings",
+    "tv.revoked": "Turned off a TV screen link", "pm.created": "Made a Parents' morning link",
+    "pm.revoked": "Turned off a Parents' morning link", "tv.settings": "Changed a TV screen's settings",
     "email.test": "Sent a test email", "export.downloaded": "Downloaded the school spreadsheet",
     "help.sent": "Sent a Help or Requests message", "help.replied": "Replied on FAQs",
     "help.deleted": "Deleted a FAQs message", "avatar.changed": "Changed their profile picture",
@@ -259,11 +260,11 @@ def set_cookie(response, name, value, max_age=None):
 
 
 # The admin pages' own addresses (/admin/tv/3/off) carry no token, so they are left as they are.
-LINK_TOKEN = re.compile(r"((?<!/admin)/(?:invite|reset|tv|board)/)[^/?#\s\"]+")
+LINK_TOKEN = re.compile(r"((?<!/admin)/(?:invite|reset|tv|board|pm)/)[^/?#\s\"]+")
 
 
 def hide_link_tokens(text):
-    """Takes the secret token out of invite, reset, TV screen and memo board links, so they can be written to a log."""
+    """Takes the secret token out of invite, reset, TV screen, memo board and Parents' morning links, so they can be written to a log."""
     return LINK_TOKEN.sub(r"\1[hidden]", text)
 
 
@@ -275,7 +276,7 @@ def public_url(path):
 # --- Sessions -----------------------------------------------------------------
 
 # Links that carry their own token, and with it their school: they work signed out, or signed in anywhere.
-LINK_PATHS = ("/invite/", "/reset/", "/tv/", "/present/")
+LINK_PATHS = ("/invite/", "/reset/", "/tv/", "/present/", "/pm/")
 # The developer's own pages. Everywhere else they are inside the school they have opened.
 DEVELOPER_HOME = ("/account", "/schools", "/logout", "/theme.css", "/theme-photo/")
 
