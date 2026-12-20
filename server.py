@@ -84,8 +84,9 @@ ART = {"paper.webp", "wash-band.webp", "wash-cloud.webp", "wash-low.webp", "wash
 # The scripts and styles of the signed-in pages: they need a sign-in but belong to no school, so the developer's own
 # pages can load them before any school is open.
 SHELL_FILES = {"/developer.css", "/menu.js", "/dock.js", "/warm-tooltip.js", "/avatar.js", "/theme.js"}
-# /tv/<token> is a TV screen link; tv.py checks the token.
-PUBLIC_PREFIXES = ("/invite/", "/reset/", "/tv/", "/present/", "/fonts/", "/art/", "/brand/")
+# /tv/<token> is a TV screen link; tv.py checks the token. /pm/<token> is a Parents' morning link; parents_morning.py
+# checks it.
+PUBLIC_PREFIXES = ("/invite/", "/reset/", "/tv/", "/present/", "/pm/", "/fonts/", "/art/", "/brand/")
 
 
 def coins(state):
@@ -527,7 +528,7 @@ def create_app(test_config=None):
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "same-origin"
-        dashboard = request.path in ("/", "/tv", "/parents-morning") or (request.path.startswith(("/tv/", "/present/"))
+        dashboard = request.path in ("/", "/tv", "/parents-morning") or (request.path.startswith(("/tv/", "/present/", "/pm/"))
                                                         and response.mimetype == "text/html" and response.status_code == 200)
         if dashboard:
             nonce = secrets.token_urlsafe(16)

@@ -19,6 +19,7 @@ label.check input{margin:0}
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
 .actions form{margin:0}
 .linkbox{border-color:var(--primary);background:var(--primary-soft);margin-bottom:24px}
+.pmlinks{margin-top:16px}
 .linkbox input{width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.875rem}
 
 /* Accounts: one white list, a row per person; open a row to change it */
